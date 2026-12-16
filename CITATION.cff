@@ -9,9 +9,7 @@ authors:
     affiliation: "Independent Researcher"
 repository-code: "https://github.com/arche-research/arche-fold"
 url: "https://github.com/arche-research/arche-fold"
-license:
-  - Apache-2.0
-  - MIT
+license: Apache-2.0
 keywords:
   - post-quantum cryptography
   - Reed-Solomon codes
