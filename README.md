@@ -1,8 +1,8 @@
 # ArcheFold (Arche-ArcFRS-KB12)
 
-[`Lean 4 v4.36.0`](lean-toolchain) · [`ArkLib rev 151fd294`](lakefile.toml) · [`Axioms: Standard Only (0 sorry / 0 native_decide)`](Arche/AxiomAudit.lean) · [`Apache-2.0 OR MIT`](LICENSE-APACHE) · [`IACR ePrint 2026/XXXX (pending)`](#citation) · `Zenodo DOI: pending`
+[`Lean 4 v4.36.0`](lean-toolchain) · [`ArkLib rev 151fd294`](lakefile.toml) · [`Axioms: Standard Only (0 sorry / 0 native_decide)`](Arche/AxiomAudit.lean) · [`Apache-2.0 OR MIT`](LICENSE-APACHE) · [`IACR ePrint 2026/XXXX (pending)`](#citation) · [`Zenodo DOI: 10.5281/zenodo.25282851`](CITATION.cff)
 
-**ArcheFold** is a Lean 4 formalization of the Weil-6 obstruction barrier on KoalaBear $\mathbb{F}_{p^6}$ and the **Arche-ArcFRS-KB12** contiguous power-arc folded Reed–Solomon commitment over $\mathbb{F}_{p^{12}}$. In `1,668` total lines of kernel-checked Lean (`777` LOC for the entire ArcheFold core), it resolves the double-ended freeze trapping legacy $\mathbb{F}_{p^6}$ profiles (`[70.83b, 116.13b]` on Profile A; `[64.39b, 106.24b]` on Profile B) with `0 sorry`, `0 admit`, `0 custom axioms`, and `0 native_decide`—certifying `91.96b`–`100.65b` in the low-bandwidth Pareto sweet spot, opening an unobstructed upper corridor that clears Profile A's frozen `116.13b` attack fixed point (`125.14b` at $N = 2^{21}$, `126.56b` at $N = 2^{24}$, `127.64b` at $\varepsilon = 2^{-10}$, `128.00b` capacity), and sealing rational-pencil attacks back to **`127.82–127.91b`**.
+**ArcheFold** is a Lean 4 formalization of the Weil-6 obstruction barrier on KoalaBear $\mathbb{F}_{p^6}$, the **Arche-ArcFRS-KB12** contiguous power-arc folded Reed–Solomon commitment over $\mathbb{F}_{p^{12}}$, and an **unconditional, zero-conjecture machine-verified Folded-RS Affine-Line Mutual Correlated Agreement (MCA) theorem**. In `5,465` total lines of kernel-checked Lean (`777` LOC for the ArcheFold radius/subspace core + `3,774` LOC closing complete single-word list decoding, parametric $\mathbb{F}[Z]/\mathrm{RatFunc}(\mathbb{F})$ linear algebra, and unconditional affine-line MCA), it resolves the structural impasse facing fixed-field IRS profiles across all three barrier tiers (Tier I template caps: `70.8312b` Order-2 `bo8` / `64.39b` `GradedShear`, Dec 2026 snapshots `~69.86b` / `~64.49b`; Tier II subfield/linearization walls: `74.88b`/`86.79b` Weil-6 on $\mathbb{F}_{p^6}$ and `1.0×` base-subfield budget saturation on $\mathrm{BF64.Ext3}$; Tier III absolute universal impossibility attack walls: `116.13b` on Profile A and `106.24b` on Profile B) with `0 sorry`, `0 admit`, `0 custom axioms`, and `0 native_decide`—certifying `91.96b` (`< 2^{-267}` affine-line MCA error) and `100.65b` (`< 2^{-217}` affine-line MCA error) in the low-bandwidth Pareto sweet spot, opening an unobstructed upper corridor that surpasses **both** legacy Tier III universal impossibility walls (`125.14b` at $N = 2^{21}$, `126.56b` at $N = 2^{24}$, `127.64b` at $\varepsilon = 2^{-10}$, `128.00b` capacity), and locking balanced single-pole rational-pencil attacks back to **`127.82–127.91b`** while breaking coset alignment outright.
 
 ## Quickstart & Axiom Audit
 
@@ -16,10 +16,10 @@ lake build
 lake env lean Arche/AxiomAudit.lean
 ```
 
-`Arche/AxiomAudit.lean` runs `#print axioms` across all 20 flagship theorems and confirms that every theorem depends exclusively on the standard Lean 4 / Mathlib foundation `{propext, Classical.choice, Quot.sound}`—with zero `sorryAx`, zero custom axioms, and zero `Lean.ofReduceBool` / `native_decide`.
+`Arche/AxiomAudit.lean` runs `#print axioms` across all 37 flagship and MCA theorems and confirms that every theorem depends exclusively on the standard Lean 4 / Mathlib foundation `{propext, Classical.choice, Quot.sound}`—with zero `sorryAx`, zero custom axioms, and zero `Lean.ofReduceBool` / `native_decide`.
 
 <details>
-<summary>Exact output of <code>lake env lean Arche/AxiomAudit.lean</code> (20/20 theorems, exit 0)</summary>
+<summary>Exact output of <code>lake env lean Arche/AxiomAudit.lean</code> (37/37 theorems, exit 0)</summary>
 
 ```text
 'Arche.ArcFRS.KoalaBear12.koalaBear_two_pow_21_dvd_sub_one' depends on axioms: [propext]
@@ -56,6 +56,23 @@ lake env lean Arche/AxiomAudit.lean
 'Arche.Obstructions.Weil6.weilSixBlock_subfield_rank_reduction' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+'Arche.ArcFRS.exists_nonzero_frs_interpolant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.ArcFRS.frs_agreement_implies_evalShift_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.ArcFRS.frs_agreement_implies_evalShift_zero_of_gt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.ArcFRS.folded_rs_single_word_list_decoding_submodule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.ArcFRS.folded_rs_single_word_list_decoding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.ArcFRS.poly_matrix_det_natDegree_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.ArcFRS.isUnit_det_of_linearIndependent_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.ArcFRS.poly_matrix_solution_specialization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.ArcFRS.good_eval_tuples_card_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.ArcFRS.rational_agreement_forces_affine_in_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.ArcFRS.folded_rs_affine_line_mca' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.ArcFRS.archeFold_tier1_m64_s6_error_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.ArcFRS.archeFold_tier1_m64_s6_affine_line_mca' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.ArcFRS.archeFold_tier1_m64_s6_contiguous_arc_mca' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.ArcFRS.archeFold_tier2_m128_s10_error_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.ArcFRS.archeFold_tier2_m128_s10_affine_line_mca' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.ArcFRS.archeFold_tier2_m128_s10_contiguous_arc_mca' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 </details>
@@ -66,16 +83,27 @@ Comparison on KoalaBear ($p = 2^{31} - 2^{24} + 1$, $k = 2^{20}$, $N = 2^{21}$, 
 
 | Metric | KB6 Base (`bo8` Cap) | ArcheFold-64 ($m_0 = 64, s^* = 6$) | ArcheFold-128 ($m_0 = 128, s^* = 10$) | ArcheFold Upper ($m_0 \ge 256$) |
 | :--- | :---: | :---: | :---: | :---: |
-| **Soundness** ($t = 128$) | `70.83b` *(legacy `69.86b`)* | **`91.96b`** *(`91.67b` slack)* | **`100.65b`** *(`100.33b` slack)* | **`125.14b`** ($N=2^{21}$) · **`126.56b`** ($N=2^{24}$) |
+| **Soundness** ($t = 128$) | `70.83b` *(legacy `69.86b`)* | **`91.96b`** *(`91.95b` disc · `91.67b` slack)* | **`100.65b`** *(`100.64b` disc · `100.33b` slack)* | **`125.14b`** ($N=2^{21}$) · **`126.56b`** ($N=2^{24}$) |
+| **Affine-Line MCA Error (Lean 4)** | Unproved above `70.83b` ($\mathbb{F}_{p^6}$ overflows) | **`< 2^{-267}`** *(+139b beyond $2^{-128}$)* | **`< 2^{-217}`** *(+89b beyond $2^{-128}$)* | Universal `folded_rs_affine_line_mca` |
 | **Hard Algebraic Ceiling** | **`70.83b` lower / `116.13b` frozen attack** | **Sealed** (`127.82–127.91b` upper) | **Sealed** (`127.82–127.91b` upper) | **None** (clears `116.13b` -> `127.64b` -> **`128.00b`**) |
 | **Round-0 Proof Size** ($q_{128}$) | `141.06 KB` (`232q`) *(ext: `173.57 KB`)* | **`131.74 KB`** (`179q`, `-6.6%` / `-24.1%` ext) | `156.48 KB` (`163q`, `-9.8%` ext) | Smooth curve up to `8.61 MB` ($m_0=16{,}384$) |
 | **Verifier Path Hashes** (unpruned) | `4,176` | **`2,685`** (`-35.7%`) | **`2,282`** (`-45.4%`) | Monotonically decreasing (depth $14 \to 7$) |
 | **Total Hash Permutations** (64 B / R16) | `4,408` | **`3,401`** (`-22.8%`) | **`3,586`** (`-18.6%`) | Leaf-absorption dominated |
 | **Total Hash Permutations** (32 B / R8) | `4,408` | **`4,117`** (`-6.6%`) | `4,890` (`+10.9%`) | Leaf-absorption dominated |
 | **Prover Internal Merkle Nodes** | $2^{18}$ (`262,144`) | **$2^{15}$** (`32,768`, `8×` fewer) | **$2^{14}$** (`16,384`, `16×` fewer) | $2^{13} \to 2^{7}$ (`32×–2,048×` fewer) |
-| **Formal Proof Footprint** | `108,350 LOC` core (`190,937` stack) | **`777 LOC`** (`140×–245×` smaller) | **`777 LOC`** (`140×–245×` smaller) | Same `777 LOC` generic bound |
+| **Formal Proof Footprint** | `108,350 LOC` core (`190,937` stack · `657,717` upstream) | **`777 LOC` core / `4,551 LOC` w/ MCA** (`24×–140×` smaller) | **`777 LOC` core / `4,551 LOC` w/ MCA** (`24×–140×` smaller) | Same generic kernel-checked MCA |
 
 `ArcheFold-64` and `ArcheFold-128` are the low-bandwidth Pareto sweet spots; above `100.65b` ($m_0 \ge 256$), the upper regime contains **no algebraic obstruction walls** and climbs smoothly through four exact capacity anchors: fixed-$N = 2^{21}$ discrete peak (`125.14b` at $m_0 = 16{,}384$), native-$N = 2^{24}$ peak (`126.56b` at $m_0 = 65{,}536$), $\varepsilon = 2^{-10}$ list-slack ceiling (`127.64b`; `127.91b` at $\varepsilon = 2^{-12}$), and asymptotic RS capacity (`128.00b`).
+
+### Three-Tier Legacy Wall Taxonomy (Invariant Under Future Leaderboard Gains)
+
+To keep proof-template caps, fixed-field linearization barriers, and universal impossibility theorems strictly separated regardless of future incremental gains on either fixed-field Proximity Prize track:
+
+| Wall Tier | Profile A (KoalaBear $\mathbb{F}_{p^6}$ IRS) | Profile B (Binary $\mathrm{BF64.Ext3}$ IRS) | ArcheFold (`Arche-ArcFRS-KB12`) |
+| :--- | :--- | :--- | :--- |
+| **Tier I — Proof-Template Ceilings** *(scoped to named templates; Dec 2026 snapshots)* | Order-2 `bo8` cap **`70.8312b`**; Order-3 triple wall `72.00b` *(Dec 2026 snapshot `~69.86b`)* | `GradedShear` LP cap **`64.39b`** *(Dec 2026 non-shear snapshot `~64.49b`)* | Bypasses pointwise IRS templates entirely via full-order contiguous power arcs |
+| **Tier II — Fixed-Field Subfield & Linearization Barriers** *(not attack counterexamples)* | $\mathrm{Budget}_6 < p^2/16.51$; subfields `3.52e10×` over budget; Weil-6 rank collapse at **`74.88b`** ($\mathbb{F}_{p^2}$) & **`86.79b`** ($\mathbb{F}_{p^3}$) | Base field $\mathbb{F}_{2^{64}}$ saturates `100%` of $2^{64}$ budget (`1.0×` headroom; $d=1 \to 53.13\text{b}$, 3-block cap `86.79b`) + L3 $\mathbb{F}_{2^6}[X]$ saddle | Subfields submerged $> 2^{57}\times$; Pareto sweet spot **`91.96b`** (`< 2^{-267}` MCA) & **`100.65b`** (`< 2^{-217}` MCA) vaults Tier I & II |
+| **Tier III — Absolute Universal Impossibility Walls** *(explicit attack counterexamples; no proof can ever cross)* | **`116.13 bits`** (`OrbitPencil` + `PrescribedTop`, $\ge 11.87\text{b}$ below capacity) | **`106.24 bits`** (degree $2^{20}-1$ attack, $\ge 21.76\text{b}$ below capacity) | Upper corridor (**`125.14b`** / **`126.56b`** $\to 128\text{b}$) **surpasses BOTH Tier III walls** (`+9.01b–+10.43b` past A; `+18.90b–+20.32b` past B); pencil sealed to `127.82–127.91b` |
 
 ## Repository Structure & Theorem Index
 
@@ -84,26 +112,31 @@ Comparison on KoalaBear ($p = 2^{31} - 2^{24} + 1$, $k = 2^{20}$, $N = 2^{21}$, 
 | [`Arche/Profile/KoalaBear.lean`](Arche/Profile/KoalaBear.lean) | `52` | — | KoalaBear prime $p = 2^{31} - 2^{24} + 1$, $2$-adicity, and parameter constants. |
 | [`Arche/Obstructions/Weil6.lean`](Arche/Obstructions/Weil6.lean) | `801` | `7` | $6 \times 6$ Weil-restricted block-Hankel matrix, Frobenius fixed subspaces $\mathbb{F}_{p^2}/\mathbb{F}_{p^3}$, and exact subfield rank reduction (`weilSixBlock_subfield_rank_reduction`). |
 | [`Arche/ArcFRS/KoalaBear12.lean`](Arche/ArcFRS/KoalaBear12.lean) | `777` | `13` | Primitive $2^{21}$-st root $\omega$, contiguous power-arc non-collision vs. coset diagonal collision, `homSubmodule` pivot bound (`folded_rs_interp_subspace_dim_le`), $\mathbb{F}_{p^6}$ subquadratic death zone, $\mathbb{F}_{p^{12}}$ budget escape, and Tier 1/2 certificates (`tier1_m64_kernel_certification`, `tier2_m128_and_100plus_kernel_certification`). |
-| [`Arche/AxiomAudit.lean`](Arche/AxiomAudit.lean) | `38` | `20` checks | Independent `#print axioms` verification harness for all 20 flagship theorems. |
-| [`docs/SPEC_AND_BANDWIDTH.md`](docs/SPEC_AND_BANDWIDTH.md) | — | — | Exact byte-accounting spec, Merkle path model, and Pareto curve tables. |
-| **Total Lean Core** | **`1,668`** | **`20`** | Kernel-checked integer centibit bounds via `centibits_le_of_step` (zero `native_decide`). |
+| [`Arche/ArcFRS/ListDecoding.lean`](Arche/ArcFRS/ListDecoding.lean) | `408` | `5` | Arbitrary-field single-word Folded-RS list-decoding closure (`exists_nonzero_frs_interpolant`, `frs_agreement_implies_evalShift_zero`, `folded_rs_single_word_list_decoding`). |
+| [`Arche/ArcFRS/ParametricLinearAlg.lean`](Arche/ArcFRS/ParametricLinearAlg.lean) | `1,467` | `5` | Parametric $\mathbb{F}[Z] / \mathrm{RatFunc}(\mathbb{F})$ full-rank minor & Cramer nullspace specialization (`poly_matrix_solution_specialization`), $d$-tuple full-rank evaluation counting (`good_eval_tuples_card_lower`), and Vandermonde/Lagrange affine-in-$Z$ lifting (`rational_agreement_forces_affine_in_Z`). |
+| [`Arche/ArcFRS/AffineLineMCA.lean`](Arche/ArcFRS/AffineLineMCA.lean) | `1,899` | `7` | **Unconditional Folded-RS Affine-Line MCA** (`folded_rs_affine_line_mca`) and direct KoalaBear $\mathbb{F}_{p^{12}}$ contiguous-arc instantiations: Tier 1 (`archeFold_tier1_m64_s6_contiguous_arc_mca`, error `< 2^{-267}`) and Tier 2 (`archeFold_tier2_m128_s10_contiguous_arc_mca`, error `< 2^{-217}`). |
+| [`Arche/AxiomAudit.lean`](Arche/AxiomAudit.lean) | `61` | `37` checks | Independent `#print axioms` verification harness for all 37 theorems across all modules. |
+| [`docs/SPEC_AND_BANDWIDTH.md`](docs/SPEC_AND_BANDWIDTH.md) | — | — | Exact byte-accounting spec, unconditional MCA closure ledger, Merkle path model, and Pareto curve tables. |
+| **Total Lean Core** | **`5,465`** | **`37`** | Kernel-checked integer centibit & unconditional MCA bounds (zero `sorry`, zero `native_decide`). |
 
 ## Verification Epistemology
 
 We separate what is kernel-checked inside this repository from external mathematical theorems and offline obstruction computations:
 
-1. **Level 1 — Kernel-Checked in This Repository (`1,668` LOC, Lean 4)**: All 20 theorems audited by [`Arche/AxiomAudit.lean`](Arche/AxiomAudit.lean), including Weil-6 subfield rank reduction, contiguous power-arc non-collision, coset-folding diagonal collision, the `homSubmodule` interpolation dimension/pivot bound, the $\mathbb{F}_{p^6}$ subquadratic death-zone ceiling, $\mathbb{F}_{p^{12}}$ challenge-budget escape, proper-subfield submersion, and exact Tier 1 (`91.96b`) / Tier 2 (`100.65b`) integer centibit certifications via `centibits_le_of_step`.
-2. **Level 2 — Published Literature & Manuscript Reduction**: Single-word FRS list-size bounds from Srivastava (SODA 2025, `arXiv:2410.09031`) and Chen–Zhang (STOC 2025), combined with the parametric Guruswami–Wang / Cramer-determinant Mutual Correlated Agreement (MCA) reduction over $\mathbb{F}_{p^{12}}$ (manuscript §4.4).
+1. **Level 1 — Kernel-Checked in This Repository (`5,465` LOC, Lean 4.36.0)**: All 37 theorems audited by [`Arche/AxiomAudit.lean`](Arche/AxiomAudit.lean), including Weil-6 subfield rank reduction, contiguous power-arc non-collision, coset-folding diagonal collision, complete arbitrary-field single-word Folded-RS list decoding (`ListDecoding.lean`), parametric $\mathbb{F}[Z] / \mathrm{RatFunc}(\mathbb{F})$ Cramer specialization & Lagrange linear lifting (`ParametricLinearAlg.lean`), **unconditional Folded-RS affine-line Mutual Correlated Agreement over $\mathbb{F}_{p^{12}}$** (`AffineLineMCA.lean`, certifying `< 2^{-267}` error at Tier 1 `91.95+b` and `< 2^{-217}` error at Tier 2 `100.64+b` without relying on any unproven proximity-gap conjecture or external list-size bound), the $\mathbb{F}_{p^6}$ subquadratic death-zone ceiling, $\mathbb{F}_{p^{12}}$ challenge-budget escape, proper-subfield submersion, and exact Tier 1 (`91.96b`) / Tier 2 (`100.65b`) integer centibit certifications via `centibits_le_of_step`.
+2. **Level 2 — Published Literature (Optional Small-Field / Tight-List Refinements)**: Single-word FRS list-size bounds from Srivastava (SODA 2025, `arXiv:2410.09031`) and Chen–Zhang (STOC 2025) tighten list-size constants $|\Lambda| \le s^*$ for slack-budgeted multi-round analyses and small-field regimes (note that our Level 1 $\mathbb{F}_{p^{12}}$ affine-line MCA theorem `folded_rs_affine_line_mca` is completely self-contained and does **not** depend on Level 2).
 3. **Level 3 — Exact Offline Integer/LP Obstructions**: The exact integer LP / Weil-6 lower-bound ceiling (`70.8312b` for Order-2 `bo8`), the archival 2,073-LOC Order-3 (`bo10` / $3 \times 3$) obstruction check, and the exhaustive integer entropy–degree fixed-point proofs establishing that the upstream adversarial upper bounds (`116.13b` on Profile A, `4.01×` deficit; `106.24b` on Profile B, `4.95×` deficit) are frozen.
 
 ## Open Roadmap
 
-Four modular, non-overlapping public-goods milestones guide subsequent development:
+**Completed Pre-Grant Foundation (`v1.1.0`, Dec 2026 — ahead of original Feb 2027 schedule):** Complete unconditional Lean 4.36.0 mechanization of single-word Folded-RS list decoding (`ListDecoding.lean`), parametric $\mathbb{F}[Z]/\mathrm{RatFunc}(\mathbb{F})$ Cramer specialization & Lagrange lifting (`ParametricLinearAlg.lean`), and two-word affine-line Mutual Correlated Agreement over $\mathbb{F}_{p^{12}}$ (`AffineLineMCA.lean`, `< 2^{-267}` at Tier 1 and `< 2^{-217}` at Tier 2; `37/37` audited zero-`sorry` theorems).
 
-1. **Milestone 1 (1a & 1b) — End-to-End `ArkLib` Mechanization**: *(1a)* Formalize the Chen–Zhang (STOC 2025) / Srivastava (SODA 2025) single-word folded-RS list-size bounds and *(1b)* close and mechanize the §4.4 parametric $F(Z)$-subspace affine-line CA/MCA reduction inside [ArkLib](https://github.com/Verified-zkEVM/ArkLib) so Level 2 becomes kernel-checked.
+Building directly on this kernel-checked `v1.1.0` MCA foundation, four modular, non-overlapping public-goods milestones guide subsequent development:
+
+1. **Milestone 1 — Multi-Word $L$-Batch Curve MCA & End-to-End `ArkLib` `ProtocolClaim` Integration**: Lift `Arche/ArcFRS/AffineLineMCA.lean` from two-word affine lines ($u_0 + Z u_1$) to arbitrary $L$-word parameterized batching curves ($\sum_{i=0}^{L-1} Z^i u_i$) and affine spaces, integrate tight single-word list-size bounds (Chen–Zhang STOC 2025 / Srivastava SODA 2025), and compile the complete interactive multi-round `ProtocolClaim` and query-phase soundness extractor directly inside [ArkLib](https://github.com/Verified-zkEVM/ArkLib).
 2. **Milestone 2 — Multi-Round Folding Bridge & End-to-End Pilots**: Couple Round-0 ArcheFold commitments with antipodal radix-2 arc folding or DEEP-STIR / WHIR inner rounds on the compressed $\mu_{2^{15}}$ domain while preserving $\mathbb{F}_p$-native Round-0 NTTs, validated on end-to-end L1/rollup state-proof testbeds.
-3. **Milestone 3 — Rust SIMD Reference Crate & Post-Quantum Migration Tooling**: Publish a vectorized `Apache-2.0 OR MIT` Rust reference prover/verifier (31-bit KoalaBear NTTs, $256\text{ B}/512\text{ B}$ cache-aligned Merkle trees, SHA-256 / BLAKE3 / Poseidon2), an open cross-protocol PQ-PCS compatibility testbench, and an $\mathbb{F}_{p^6} \to \mathbb{F}_{p^{12}}$ migration guide.
-4. **Milestone 4 — Binary-Field `leanVM` Extension**: Port the folded-arc commitment to characteristic-2 binary-tower fields (degree-6 extension $2^{384}$ with additive-subspace folded arcs) to clear both the `64.39b` lower wall and the `106.24b` upper fixed point.
+3. **Milestone 3 — Rust SIMD Reference Crate & Post-Quantum Migration Tooling**: Publish a vectorized `Apache-2.0 OR MIT` Rust reference prover/verifier (31-bit KoalaBear NTTs, $\mathbb{F}_{p^{12}}$ tower SIMD, $256\text{ B}/512\text{ B}$ cache-aligned Merkle trees, SHA-256 / BLAKE3 / Poseidon2), an open cross-protocol PQ-PCS compatibility testbench, and an $\mathbb{F}_{p^6} \to \mathbb{F}_{p^{12}}$ migration guide.
+4. **Milestone 4 — Binary-Field `leanVM` Extension (`ArcheSub`)**: Port both the folded-arc commitment and the parametric `AffineLineMCA` verification engine to characteristic-2 binary-tower fields (degree-6 extension $2^{384}$ with additive-subspace folded arcs) to clear both the `~64.49b` low-window plateau (`64.39b` `GradedShear` LP wall) and the `106.24b` upper fixed point.
 
 ## Citation
 
@@ -113,7 +146,8 @@ Four modular, non-overlapping public-goods milestones guide subsequent developme
   title        = {{ArcheFold}: Breaking the Sub-Quadratic $\mathbb{F}_{p^6}$ Proximity Barrier: Quantitative Obstructions, the Middle Chaotic Regime, and Machine-Checked Contiguous Power-Arc Folding over $\mathbb{F}_{p^{12}}$},
   howpublished = {Cryptology ePrint Archive, Paper 2026/XXXX (pending)},
   year         = {2026},
-  url          = {https://github.com/arche-research/arche-fold}
+  url          = {https://github.com/arche-research/arche-fold},
+  note         = {Lean 4 artifact archived at Zenodo DOI: 10.5281/zenodo.25282851}
 }
 ```
 
