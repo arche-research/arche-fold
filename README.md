@@ -1,8 +1,8 @@
 # ArcheFold (Arche-ArcFRS-KB12)
 
-[`Lean 4 v4.36.0`](lean-toolchain) · [`ArkLib rev 151fd294`](lakefile.toml) · [`Axioms: Standard Only (0 sorry / 0 native_decide)`](Arche/AxiomAudit.lean) · [`Apache-2.0 OR MIT`](LICENSE-APACHE) · [`IACR ePrint 2026/XXXX (pending)`](#citation) · `Zenodo DOI: pending`
+[`Lean 4 v4.36.0`](lean-toolchain) · [`ArkLib rev 151fd294`](lakefile.toml) · [`Axioms: Standard Only (0 sorry / 0 native_decide)`](Arche/AxiomAudit.lean) · [`Apache-2.0 OR MIT`](LICENSE-APACHE) · [`IACR ePrint 2026/XXXX (pending)`](#citation) · [`Zenodo DOI: 10.5281/zenodo.25282851`](CITATION.cff)
 
-**ArcheFold** is a Lean 4 formalization of the Weil-6 obstruction barrier on KoalaBear $\mathbb{F}_{p^6}$ and the **Arche-ArcFRS-KB12** contiguous power-arc folded Reed–Solomon commitment over $\mathbb{F}_{p^{12}}$. In `1,668` total lines of kernel-checked Lean (`777` LOC for the entire ArcheFold core), it resolves the double-ended freeze trapping legacy $\mathbb{F}_{p^6}$ profiles (`[70.83b, 116.13b]` on Profile A; `[64.39b, 106.24b]` on Profile B) with `0 sorry`, `0 admit`, `0 custom axioms`, and `0 native_decide`—certifying `91.96b`–`100.65b` in the low-bandwidth Pareto sweet spot, opening an unobstructed upper corridor that clears Profile A's frozen `116.13b` attack fixed point (`125.14b` at $N = 2^{21}$, `126.56b` at $N = 2^{24}$, `127.64b` at $\varepsilon = 2^{-10}$, `128.00b` capacity), and sealing rational-pencil attacks back to **`127.82–127.91b`**.
+**ArcheFold** is a Lean 4 formalization of the Weil-6 obstruction barrier on KoalaBear $\mathbb{F}_{p^6}$ and the **Arche-ArcFRS-KB12** contiguous power-arc folded Reed–Solomon commitment over $\mathbb{F}_{p^{12}}$. In `1,668` total lines of kernel-checked Lean (`777` LOC for the entire ArcheFold core), it resolves the double-ended freeze trapping legacy $\mathbb{F}_{p^6}$ profiles (`[70.83b, 116.13b]` on Profile A; `[64.39b, 106.24b]` on Profile B) with `0 sorry`, `0 admit`, `0 custom axioms`, and `0 native_decide`—certifying `91.96b`–`100.65b` in the low-bandwidth Pareto sweet spot, opening an unobstructed upper corridor that clears Profile A's frozen `116.13b` attack fixed point (`125.14b` at $N = 2^{21}$, `126.56b` at $N = 2^{24}$, `127.64b` at $\varepsilon = 2^{-10}$, `128.00b` capacity), and locking balanced single-pole rational-pencil attacks back to **`127.82–127.91b`** while breaking coset alignment outright.
 
 ## Quickstart & Axiom Audit
 
@@ -73,7 +73,7 @@ Comparison on KoalaBear ($p = 2^{31} - 2^{24} + 1$, $k = 2^{20}$, $N = 2^{21}$, 
 | **Total Hash Permutations** (64 B / R16) | `4,408` | **`3,401`** (`-22.8%`) | **`3,586`** (`-18.6%`) | Leaf-absorption dominated |
 | **Total Hash Permutations** (32 B / R8) | `4,408` | **`4,117`** (`-6.6%`) | `4,890` (`+10.9%`) | Leaf-absorption dominated |
 | **Prover Internal Merkle Nodes** | $2^{18}$ (`262,144`) | **$2^{15}$** (`32,768`, `8×` fewer) | **$2^{14}$** (`16,384`, `16×` fewer) | $2^{13} \to 2^{7}$ (`32×–2,048×` fewer) |
-| **Formal Proof Footprint** | `108,350 LOC` core (`190,937` stack) | **`777 LOC`** (`140×–245×` smaller) | **`777 LOC`** (`140×–245×` smaller) | Same `777 LOC` generic bound |
+| **Formal Proof Footprint** | `108,350 LOC` core (`190,937` stack · `657,717` upstream) | **`777 LOC`** (`140×–245×` smaller) | **`777 LOC`** (`140×–245×` smaller) | Same `777 LOC` generic bound |
 
 `ArcheFold-64` and `ArcheFold-128` are the low-bandwidth Pareto sweet spots; above `100.65b` ($m_0 \ge 256$), the upper regime contains **no algebraic obstruction walls** and climbs smoothly through four exact capacity anchors: fixed-$N = 2^{21}$ discrete peak (`125.14b` at $m_0 = 16{,}384$), native-$N = 2^{24}$ peak (`126.56b` at $m_0 = 65{,}536$), $\varepsilon = 2^{-10}$ list-slack ceiling (`127.64b`; `127.91b` at $\varepsilon = 2^{-12}$), and asymptotic RS capacity (`128.00b`).
 
@@ -113,7 +113,8 @@ Four modular, non-overlapping public-goods milestones guide subsequent developme
   title        = {{ArcheFold}: Breaking the Sub-Quadratic $\mathbb{F}_{p^6}$ Proximity Barrier: Quantitative Obstructions, the Middle Chaotic Regime, and Machine-Checked Contiguous Power-Arc Folding over $\mathbb{F}_{p^{12}}$},
   howpublished = {Cryptology ePrint Archive, Paper 2026/XXXX (pending)},
   year         = {2026},
-  url          = {https://github.com/arche-research/arche-fold}
+  url          = {https://github.com/arche-research/arche-fold},
+  note         = {Lean 4 artifact archived at Zenodo DOI: 10.5281/zenodo.25282851}
 }
 ```
 
