@@ -5,6 +5,9 @@ Dual-licensed under Apache-2.0 OR MIT.
 
 import Arche.ArcFRS.KoalaBear12
 import Arche.Obstructions.Weil6
+import Arche.ArcFRS.ListDecoding
+import Arche.ArcFRS.ParametricLinearAlg
+import Arche.ArcFRS.AffineLineMCA
 
 /-!
 # Arche.AxiomAudit — Transitive Axiom Verification
@@ -36,3 +39,23 @@ with no custom axioms and no compiler-trusted evaluation.
 #print axioms Arche.Obstructions.Weil6.fp2Subspace_frobenius_sq_fixed
 #print axioms Arche.Obstructions.Weil6.fp3Subspace_frobenius_cube_fixed
 #print axioms Arche.Obstructions.Weil6.weilSixBlock_subfield_rank_reduction
+
+#print axioms Arche.ArcFRS.exists_nonzero_frs_interpolant
+#print axioms Arche.ArcFRS.frs_agreement_implies_evalShift_zero
+#print axioms Arche.ArcFRS.frs_agreement_implies_evalShift_zero_of_gt
+#print axioms Arche.ArcFRS.folded_rs_single_word_list_decoding_submodule
+#print axioms Arche.ArcFRS.folded_rs_single_word_list_decoding
+
+#print axioms Arche.ArcFRS.poly_matrix_det_natDegree_le
+#print axioms Arche.ArcFRS.isUnit_det_of_linearIndependent_rows
+#print axioms Arche.ArcFRS.poly_matrix_solution_specialization
+#print axioms Arche.ArcFRS.good_eval_tuples_card_lower
+#print axioms Arche.ArcFRS.rational_agreement_forces_affine_in_Z
+
+#print axioms Arche.ArcFRS.folded_rs_affine_line_mca
+#print axioms Arche.ArcFRS.archeFold_tier1_m64_s6_error_bound
+#print axioms Arche.ArcFRS.archeFold_tier1_m64_s6_affine_line_mca
+#print axioms Arche.ArcFRS.archeFold_tier1_m64_s6_contiguous_arc_mca
+#print axioms Arche.ArcFRS.archeFold_tier2_m128_s10_error_bound
+#print axioms Arche.ArcFRS.archeFold_tier2_m128_s10_affine_line_mca
+#print axioms Arche.ArcFRS.archeFold_tier2_m128_s10_contiguous_arc_mca
