@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use ArcheFold or cite the accompanying paper, please cite it as below."
+title: "ArcheFold: Breaking the Sub-Quadratic F_{p^6} Proximity Barrier"
+type: software
+authors:
+  - given-names: "Stella Tingjin"
+    family-names: "Dong"
+    orcid: "https://orcid.org/0009-0003-0636-4761"
+    affiliation: "Independent Researcher"
+repository-code: "https://github.com/arche-research/arche-fold"
+url: "https://github.com/arche-research/arche-fold"
+license: Apache-2.0
+keywords:
+  - post-quantum cryptography
+  - Reed-Solomon codes
+  - folded Reed-Solomon
+  - proximity gaps
+  - Lean 4
+  - formal verification
+  - ArkLib
+  - KoalaBear
+preferred-citation:
+  type: report
+  title: "ArcheFold: Breaking the Sub-Quadratic F_{p^6} Proximity Barrier: Quantitative Obstructions, the Middle Chaotic Regime, and Machine-Checked Contiguous Power-Arc Folding over F_{p^12}"
+  authors:
+    - given-names: "Stella Tingjin"
+      family-names: "Dong"
+      orcid: "https://orcid.org/0009-0003-0636-4761"
+      affiliation: "Independent Researcher"
+  year: 2026
+  month: 12
+  institution:
+    name: "Cryptology ePrint Archive"
+  url: "https://github.com/arche-research/arche-fold"
