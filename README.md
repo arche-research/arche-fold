@@ -1,73 +1,118 @@
-# ArcheFold (`Arche-ArcFRS-KB12`)
+# ArcheFold (Arche-ArcFRS-KB12)
 
-**Family:** `ARCHE` (*ἀρχή*)  
-**Academic Brand:** `ArcheFold` (`ArcheFold-64` / `ArcheFold-128`)  
-**Machine-Readable Spec Code:** `Arche-ArcFRS-KB12` (`Arche-ArcFRS-KB12-m64` / `Arche-ArcFRS-KB12-m128`)  
-**Author:** Stella Tingjin Dong (`Independent Researcher`)  
-**License:** Dual-licensed under `Apache-2.0 OR MIT` (patent-free public good)  
-**Toolchain:** Lean 4 (`leanprover/lean4:v4.36.0`), depending strictly on public upstream [`Verified-zkEVM/ArkLib`](https://github.com/Verified-zkEVM/ArkLib) (`151fd2944b7b7948d73e6d06cc738db5a5660aa0`)
+[`Lean 4 v4.36.0`](lean-toolchain) · [`ArkLib rev 151fd294`](lakefile.toml) · [`Axioms: Standard Only (0 sorry / 0 native_decide)`](Arche/AxiomAudit.lean) · [`Apache-2.0 OR MIT`](LICENSE-APACHE) · [`IACR ePrint 2026/XXXX (pending)`](#citation) · `Zenodo DOI: pending`
 
-## Overview & Academic Scope
+**ArcheFold** is a Lean 4 formalization of the Weil-6 obstruction barrier on KoalaBear $\mathbb{F}_{p^6}$ and the **Arche-ArcFRS-KB12** contiguous power-arc folded Reed–Solomon commitment over $\mathbb{F}_{p^{12}}$. In `1,668` total lines of kernel-checked Lean (`777` LOC for the entire ArcheFold core), it certifies `91.96b`–`100.65b` single-round proximity soundness at rate $\rho = 1/2$ with `0 sorry`, `0 admit`, `0 custom axioms`, and `0 native_decide`.
 
-`ArcheFold` (`Arche-ArcFRS-KB12`) is a machine-checked Lean 4 formalization and engineering Pareto specification that combines three concrete components for Round-0 proximity testing over the KoalaBear prime field ($p = 2^{31} - 2^{24} + 1 = 2,130,706,433$):
+## Quickstart & Axiom Audit
 
-1. **Guruswami–Rudra / Guruswami–Wang Contiguous Power-Arc Folded Reed–Solomon Codes** over a full-order $2^{21}$ root of unity $\omega \in \mathbb{F}_p^\times$ ($k = 2^{20}, N = 2^{21}, \rho = 1/2$), avoiding multiplicative-coset periodic collisions;
-2. **Degree-12 Extension Challenge Field $\mathbb{F}_{p^{12}}$ (`KB12`)**, expanding the single-round $2^{-128}$ error budget to $\lfloor p^{12}/2^{128} \rfloor > 2^{243} > 2^{26} p^7$ and submerging all proper subfields strictly below $2^{-57}$ of the budget (escaping the sub-quadratic death zone of the sextic `KB6` baseline);
-3. **Explicit Round-0 Scope & Multi-Round Bridge Boundary**: Formalizes the Round-0 contiguous-arc proximity core and documents the exact algebraic trade-off for multi-round deployment (antipodal arc-preserving radix-2 folding on $\{A_j, -A_j\}$ vs. multi-round quotient/re-evaluation bridging), avoiding unsound single-arc $m_0$-to-$1$ degree-reduction claims.
-
-## Formalized Modules
-
-- **`Arche/Profile/KoalaBear.lean`** (`Arche.Profile.KoalaBear`): Public base field $\mathbb{F}_p$, sextic extension $\mathbb{F}_{p^6}$ (`KB6`), and size-$2^{18}$ multiplicative NTT domain built directly on `CompPoly`.
-- **`Arche/ArcFRS/KoalaBear12.lean`** (`Arche.ArcFRS.KoalaBear12`):
-  - Full-order $2^{21}$ contiguous power-arc non-collision and constant intra-arc ratio $\omega$ (`koalaArcOmega_pow_injective_on_message`, `contiguous_arc_noncollision_and_ratio`), contrasted with multiplicative-coset periodic diagonal collapse (`coset_folding_diagonal_collision`);
-  - Constructive linear-algebraic FRS interpolation solution-space bound (`homSubmodule_finrank_and_pivots_le`, `folded_rs_interp_subspace_dim_le`) via minimal trailing degree and upper-triangular coefficient recurrence;
-  - `KB6` sub-quadratic death-zone contrast vs. `KB12` budget escape and proper-subfield submersion (`koala_ext6_subquadratic_death_zone`, `koala_ext12_budget_escape`, `koala_ext12_proper_subfields_submerged`);
-  - Pure-kernel dual-tier 128-query soundness certification (`tier1_m64_kernel_certification`, `tier2_m128_and_100plus_kernel_certification`).
-- **`Arche/Obstructions/Weil6.lean`** (`Arche.Obstructions.Weil6`):
-  - $(6L) \times (t+1)$ affine-linear 6-block Weil-restriction Hankel matrix (`weilSixBlockHankel`) with entrywise total degree $\le 1$ (`weilSixBlockHankel_totalDegree_le_one`);
-  - Right-kernel annihilation of base-field error locators on the $2^{18}$ KoalaBear NTT domain (`koala_weilSixBlockHankel_eval_mulVec_eq_zero_of_badMark`);
-  - Exact Frobenius fixed-point collapse ($\gamma^{p^2} = \gamma$ on $\mathbb{F}_{p^2}$, $\gamma^{p^3} = \gamma$ on $\mathbb{F}_{p^3}$), multiplicative closure, and subfield rank reduction (`weilSixBlock_subfield_rank_reduction`: $\operatorname{rank} \le 2L$ on $\mathbb{F}_{p^2}$, $\operatorname{rank} \le 3L$ on $\mathbb{F}_{p^3}$).
-- **`Arche/AxiomAudit.lean`**: Unified `#print axioms` audit covering all flagship theorems across `Arche.ArcFRS.KoalaBear12` and `Arche.Obstructions.Weil6`.
-
-## Honest Round-0 Bandwidth Pareto Ledger ($N = 2^{21}, k = 2^{20}, \rho = 1/2$)
-
-To ensure an apples-to-apples comparison, we report **two** `KB6` ($\mathbb{F}_{p^6}$) 8-way interleaved baselines ($N_{\text{col}} = 2^{18}$, $576\text{ B}$ Merkle path per query):
-- **Extension-field oracle baseline (72.5b Toy)**: $8 \times 24\text{ B} = 192\text{ B}$ leaf ($768\text{ B/query}$), $q_{128} = 226 \implies \mathbf{173.57\text{ KB}}$ ($169.50\text{ KiB}$).
-- **Base-field oracle baseline (same `4 B/symbol` leaf pricing as `ArcheFold`)**: $8 \times 4\text{ B} = 32\text{ B}$ leaf ($608\text{ B/query}$), giving **$142.88\text{ KB}$** at `69.86b` ($q_{128} = 235$), **$141.06\text{ KB}$** at the `bo8` ceiling `70.83b` ($q_{128} = 232$), and **$137.41\text{ KB}$** at hypothetical `72.50b` ($q_{128} = 226$).
-
-Full specification and boundary caveats are documented in [`docs/SPEC_AND_BANDWIDTH.md`](docs/SPEC_AND_BANDWIDTH.md).
-
-| Profile / $m_0$ | $s^*$ | Exact $\delta_{\text{FRS}}$ | $B_{128}$ (raw / $\varepsilon=2^{-10}$) | $q_{128}$ (raw / $\varepsilon$) | Leaf (`4*m_0`) | Merkle Path | Proof KB (KiB) | Net vs. `KB6` Ext (`173.57 KB`) / Base `bo8` (`141.06 KB`) |
-| :--- | ---: | :--- | :--- | :---: | ---: | ---: | :--- | :--- |
-| $m_0 = 16$ | 3 | `9/28` | 71.61b / 71.34b | 229 / 230 | 64 B | 544 B ($d=17$) | 139.23 KB (135.97 KiB) | -34.34 KB / -1.82 KB |
-| $m_0 = 32$ | 4 | `52/145` | 82.02b / 81.74b | 200 / 201 | 128 B | 512 B ($d=16$) | 128.00 KB (125.00 KiB) | -45.57 KB / -13.06 KB |
-| **`ArcheFold-64`** (`-m64`) | **6** | **`162/413`** | **91.96b / 91.67b** | **179 / 179** | **256 B** | **480 B ($d=15$)** | **131.74 KB (128.66 KiB)** | **-41.82 KB / -9.31 KB (-6.6%)** |
-| **`ArcheFold-128`** (`-m128`) | **10** | **`50/119`** | **100.65b / 100.33b** | **163 / 164** | **512 B** | **448 B ($d=14$)** | **156.48 KB (152.81 KiB)** | **-17.09 KB / +15.42 KB (+10.9%)** |
-| $m_0 = 256$ *(crossover)* | 14 | `322/729` | 107.63b / 107.31b | 153 / 153 | 1024 B | 416 B ($d=13$) | 220.32 KB (215.16 KiB) | +46.75 KB / +79.26 KB |
-| $m_0 = 512$ *(bloat)* | 21 | `413/902` | 113.06b / 112.73b | 145 / 146 | 2048 B | 384 B ($d=12$) | 352.64 KB (344.38 KiB) | +179.07 KB / +211.58 KB |
-
-**Key Boundary Caveats:**
-- **Apples-to-Apples Base-Field Verdict**: Even under strict base-field (`4 B/symbol`) leaf pricing for `KB6`, `ArcheFold-64` (`131.74 KB`) beats all three `KB6` baselines (`-9.31 KB` vs. `70.83b` `bo8` ceiling; `-5.66 KB` vs. hypothetical `72.50b`) while jumping $+21.1\text{ bits}$ to `91.96b`. `ArcheFold-128` (`156.48 KB`) trades $+15.42\text{ KB}$ (`+10.9%`) over the base-field `bo8` ceiling to break `100.65b` (`+29.8 bits`).
-- **Leaf-Bloat Crossover ($m_0 \ge 256$)**: Increasing $m_0$ from $128 \to 256$ adds $+512\text{ B/query}$ of leaf payload while saving only $32\text{ B}$ of Merkle path and $10$ queries, inflating proof size to `220.32 KB`.
-- **Multi-Round Algebraic Boundary**: Because contiguous arcs are not multiplicative cosets of $\mu_{m_0}$, opening a single arc $A_j$ does not locally compute a degree-$< 2^{20}/m_0$ folded polynomial. Multi-round extensions require either antipodal arc-preserving radix-2 folding on $\{A_j, -A_j\}$ (preserving contiguous-arc structure across rounds) or an explicit multi-round arc-to-subgroup bridge (left as an open design frontier beyond this Round-0 formalization).
-
-## Reproducibility & Axiom Verification
+Requires `elan` (automatically selects `leanprover/lean4:v4.36.0` from [`lean-toolchain`](lean-toolchain)):
 
 ```bash
-# 1. Build all Lean 4 modules cleanly
+git clone https://github.com/arche-research/arche-fold.git
+cd arche-fold
+# Optional: lake exe cache get   # fetch prebuilt Mathlib/ArkLib oleans
 lake build
-
-# 2. Verify transitive axioms of all flagship theorems
 lake env lean Arche/AxiomAudit.lean
 ```
 
-All formalized theorems compile completely with no gaps, no custom axioms, and no compiler-trusted reflection — depending strictly on the standard Lean 4 / Mathlib axioms `{propext, Classical.choice, Quot.sound}`.
+`Arche/AxiomAudit.lean` runs `#print axioms` across all 20 flagship theorems and confirms that every theorem depends exclusively on the standard Lean 4 / Mathlib foundation `{propext, Classical.choice, Quot.sound}`—with zero `sorryAx`, zero custom axioms, and zero `Lean.ofReduceBool` / `native_decide`.
 
-## Public-Good License
+<details>
+<summary>Exact output of <code>lake env lean Arche/AxiomAudit.lean</code> (20/20 theorems, exit 0)</summary>
 
-This work is released as a patent-free public good, dual-licensed under either:
+```text
+'Arche.ArcFRS.KoalaBear12.koalaBear_two_pow_21_dvd_sub_one' depends on axioms: [propext]
+'Arche.ArcFRS.KoalaBear12.koalaBear_two_pow_24_dvd_sub_one' depends on axioms: [propext]
+'Arche.ArcFRS.KoalaBear12.koalaArcOmega_isPrimitiveRoot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.ArcFRS.KoalaBear12.koalaArcOmega_pow_injective_on_message' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Arche.ArcFRS.KoalaBear12.contiguous_arc_noncollision_and_ratio' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Arche.ArcFRS.KoalaBear12.coset_folding_diagonal_collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.ArcFRS.KoalaBear12.homSubmodule_finrank_and_pivots_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.ArcFRS.KoalaBear12.folded_rs_interp_subspace_dim_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.ArcFRS.KoalaBear12.koala_ext6_subquadratic_death_zone' depends on axioms: [propext]
+'Arche.ArcFRS.KoalaBear12.koala_ext12_budget_escape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.ArcFRS.KoalaBear12.koala_ext12_proper_subfields_submerged' depends on axioms: [propext]
+'Arche.ArcFRS.KoalaBear12.tier1_m64_kernel_certification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.ArcFRS.KoalaBear12.tier2_m128_and_100plus_kernel_certification' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Arche.Obstructions.Weil6.weilSixBlockHankel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.Obstructions.Weil6.weilSixBlockHankel_totalDegree_le_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Arche.Obstructions.Weil6.weilSixBlockHankel_eval_mulVec_eq_zero_of_badMark' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Arche.Obstructions.Weil6.koala_weilSixBlockHankel_eval_mulVec_eq_zero_of_badMark' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Arche.Obstructions.Weil6.fp2Subspace_frobenius_sq_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.Obstructions.Weil6.fp3Subspace_frobenius_cube_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arche.Obstructions.Weil6.weilSixBlock_subfield_rank_reduction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+```
 
-- **Apache License, Version 2.0** ([`LICENSE-APACHE`](LICENSE-APACHE))
-- **MIT License** ([`LICENSE-MIT`](LICENSE-MIT))
+</details>
 
-at your option.
+## Headline Benchmarks
+
+Comparison on KoalaBear ($p = 2^{31} - 2^{24} + 1$, $k = 2^{20}$, $N = 2^{21}$, $\rho = 1/2$, $\ell = 1$, target $\varepsilon^* = 2^{-128}$, $t = 128$ queries; see [`docs/SPEC_AND_BANDWIDTH.md`](docs/SPEC_AND_BANDWIDTH.md) for the exact accounting model):
+
+| Metric | KB6 Base (`bo8` Cap) | ArcheFold-64 ($m_0 = 64, s^* = 6$) | ArcheFold-128 ($m_0 = 128, s^* = 10$) |
+| :--- | :---: | :---: | :---: |
+| **Certified Soundness** ($t = 128$) | `70.83b` *(legacy `69.86b`)* | **`91.96b`** *(`91.67b` slack)* | **`100.65b`** *(`100.33b` slack)* |
+| **Round-0 Proof Size** ($q_{128}$) | `141.06 KB` (`232q`) *(ext: `173.57 KB`)* | **`131.74 KB`** (`179q`, `-6.6%` / `-24.1%` ext) | `156.48 KB` (`163q`, `-9.8%` ext) |
+| **Verifier Path Hashes** (unpruned, $q_{128}$) | `4,176` | **`2,685`** (`-35.7%`) | **`2,282`** (`-45.4%`) |
+| **Total Hash Permutations** (64 B / Rate-16) | `4,408` | **`3,401`** (`-22.8%`) | **`3,586`** (`-18.6%`) |
+| **Total Hash Permutations** (32 B / Rate-8) | `4,408` | **`4,117`** (`-6.6%`) | `4,890` (`+10.9%`) |
+| **Prover Internal Merkle Nodes** (Round 0) | $2^{18}$ (`262,144`) | **$2^{15}$** (`32,768`, `8×` fewer) | **$2^{14}$** (`16,384`, `16×` fewer) |
+| **Formal Proof Footprint** | `108,350 LOC` core (`190,937` stack) | **`777 LOC`** (`140×–245×` smaller) | **`777 LOC`** (`140×–245×` smaller) |
+
+Above `100.65b` ($m_0 \ge 256$), the upper regime contains **no algebraic obstruction walls**: soundness climbs monotonically along a smooth bandwidth–soundness corridor to the fixed-$N = 2^{21}$ discrete peak (`125.14b` at $m_0 = 16{,}384$), the native-$N = 2^{24}$ peak (`126.56b` at $m_0 = 65{,}536$), the $\varepsilon = 2^{-10}$ list-slack ceiling (`127.64b`; `127.91b` at $\varepsilon = 2^{-12}$), and the asymptotic RS capacity (`128.00b`).
+
+## Repository Structure & Theorem Index
+
+| File | LOC | Audited Theorems | Scope |
+| :--- | :---: | :---: | :--- |
+| [`Arche/Profile/KoalaBear.lean`](Arche/Profile/KoalaBear.lean) | `52` | — | KoalaBear prime $p = 2^{31} - 2^{24} + 1$, $2$-adicity, and parameter constants. |
+| [`Arche/Obstructions/Weil6.lean`](Arche/Obstructions/Weil6.lean) | `801` | `7` | $6 \times 6$ Weil-restricted block-Hankel matrix, Frobenius fixed subspaces $\mathbb{F}_{p^2}/\mathbb{F}_{p^3}$, and exact subfield rank reduction (`weilSixBlock_subfield_rank_reduction`). |
+| [`Arche/ArcFRS/KoalaBear12.lean`](Arche/ArcFRS/KoalaBear12.lean) | `777` | `13` | Primitive $2^{21}$-st root $\omega$, contiguous power-arc non-collision vs. coset diagonal collision, `homSubmodule` pivot bound (`folded_rs_interp_subspace_dim_le`), $\mathbb{F}_{p^6}$ subquadratic death zone, $\mathbb{F}_{p^{12}}$ budget escape, and Tier 1/2 certificates (`tier1_m64_kernel_certification`, `tier2_m128_and_100plus_kernel_certification`). |
+| [`Arche/AxiomAudit.lean`](Arche/AxiomAudit.lean) | `38` | `20` checks | Independent `#print axioms` verification harness for all 20 flagship theorems. |
+| [`docs/SPEC_AND_BANDWIDTH.md`](docs/SPEC_AND_BANDWIDTH.md) | — | — | Exact byte-accounting spec, Merkle path model, and Pareto curve tables. |
+| **Total Lean Core** | **`1,668`** | **`20`** | Kernel-checked integer centibit bounds via `centibits_le_of_step` (zero `native_decide`). |
+
+## Verification Epistemology
+
+We separate what is kernel-checked inside this repository from external mathematical theorems and offline obstruction computations:
+
+1. **Level 1 — Kernel-Checked in This Repository (`1,668` LOC, Lean 4)**: All 20 theorems audited by [`Arche/AxiomAudit.lean`](Arche/AxiomAudit.lean), including Weil-6 subfield rank reduction, contiguous power-arc non-collision, coset-folding diagonal collision, the `homSubmodule` interpolation dimension/pivot bound, the $\mathbb{F}_{p^6}$ subquadratic death-zone ceiling, $\mathbb{F}_{p^{12}}$ challenge-budget escape, proper-subfield submersion, and exact Tier 1 (`91.96b`) / Tier 2 (`100.65b`) integer centibit certifications via `centibits_le_of_step`.
+2. **Level 2 — Published Literature & Manuscript Reduction**: Single-word FRS list-size bounds from Srivastava (SODA 2025, `arXiv:2410.09031`) and Chen–Zhang (STOC 2025), combined with the parametric Guruswami–Wang / Cramer-determinant Mutual Correlated Agreement (MCA) reduction over $\mathbb{F}_{p^{12}}$ (manuscript §4.4).
+3. **Level 3 — Exact Offline Integer/LP Obstructions**: The exact integer LP / Weil-6 obstruction ceiling (`70.8312b` for Order-2 `bo8`) and the archival 2,073-LOC Order-3 (`bo10` / $3 \times 3$) obstruction check maintained outside this minimal RFC-001 core.
+
+## Open Roadmap
+
+1. **Milestone 1 — End-to-End ArkLib Mechanization**: Formalize the Srivastava (SODA 2025) / Chen–Zhang (STOC 2025) folded-RS list-size bounds and the §4.4 parametric CA/MCA reduction inside [ArkLib](https://github.com/Verified-zkEVM/ArkLib) so Level 2 becomes kernel-checked.
+2. **Milestone 2 — Multi-Round Folding Bridge**: Couple Round-0 ArcheFold commitments with antipodal folding or DEEP-STIR / WHIR inner rounds on the compressed $\mu_{2^{15}}$ domain while preserving $\mathbb{F}_p$-native Round-0 NTTs.
+3. **Milestone 3 — Binary Extension & Rust Implementation**: Port the power-arc commitment to binary-tower fields (e.g., degree-6 extension $2^{384}$ for `leanVM`) and publish a vectorized Rust reference prover/verifier with end-to-end benchmarks.
+
+## Citation
+
+```bibtex
+@misc{Dong2026ArcheFold,
+  author       = {Stella Tingjin Dong},
+  title        = {{ArcheFold}: Escaping the Weil-6 Obstruction via Contiguous Power-Arc Folded Reed--Solomon Commitments over KoalaBear $\mathbb{F}_{p^{12}}$},
+  howpublished = {Cryptology ePrint Archive, Paper 2026/XXXX (pending)},
+  year         = {2026},
+  url          = {https://github.com/arche-research/arche-fold}
+}
+```
+
+## License
+
+Dual-licensed under **[Apache-2.0](LICENSE-APACHE)** OR **[MIT](LICENSE-MIT)** at your option. Released as a patent-free public good for the Ethereum and formal-verification research communities.
