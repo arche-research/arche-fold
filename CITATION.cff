@@ -1,22 +1,36 @@
 cff-version: 1.2.0
-message: "If you use ArcheFold (Arche-ArcFRS-KB12) or this Lean 4 formalization in academic work, please cite it as below."
-title: "ArcheFold (Arche-ArcFRS-KB12): Machine-Checked Lean 4 Formalization of Contiguous-Arc Folded Reed–Solomon Soundness and 6-Block Weil Restriction Obstructions"
+message: "If you use ArcheFold or cite the accompanying paper, please cite it as below."
+title: "ArcheFold: Breaking the Sub-Quadratic F_{p^6} Proximity Barrier"
 type: software
 authors:
-  - family-names: "Dong"
-    given-names: "Stella Tingjin"
+  - given-names: "Stella Tingjin"
+    family-names: "Dong"
+    orcid: "https://orcid.org/0009-0003-0636-4761"
     affiliation: "Independent Researcher"
 repository-code: "https://github.com/arche-research/arche-fold"
-license: "Apache-2.0 OR MIT"
-date-released: "2026-12-15"
+url: "https://github.com/arche-research/arche-fold"
+license:
+  - Apache-2.0
+  - MIT
 keywords:
-  - "ARCHE"
-  - "ArcheFold"
-  - "Arche-ArcFRS-KB12"
-  - "Lean 4"
-  - "Folded Reed-Solomon"
-  - "Proximity Gaps"
-  - "Weil Restriction"
-  - "KoalaBear"
-  - "Formal Verification"
-  - "Zero-Knowledge Proofs"
+  - post-quantum cryptography
+  - Reed-Solomon codes
+  - folded Reed-Solomon
+  - proximity gaps
+  - Lean 4
+  - formal verification
+  - ArkLib
+  - KoalaBear
+preferred-citation:
+  type: report
+  title: "ArcheFold: Breaking the Sub-Quadratic F_{p^6} Proximity Barrier: Quantitative Obstructions, the Middle Chaotic Regime, and Machine-Checked Contiguous Power-Arc Folding over F_{p^12}"
+  authors:
+    - given-names: "Stella Tingjin"
+      family-names: "Dong"
+      orcid: "https://orcid.org/0009-0003-0636-4761"
+      affiliation: "Independent Researcher"
+  year: 2026
+  month: 12
+  institution:
+    name: "Cryptology ePrint Archive"
+  url: "https://github.com/arche-research/arche-fold"
