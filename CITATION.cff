@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use ArcheFold (Arche-ArcFRS-KB12) or this Lean 4 formalization in academic work, please cite it as below."
+title: "ArcheFold (Arche-ArcFRS-KB12): Machine-Checked Lean 4 Formalization of Contiguous-Arc Folded Reed–Solomon Soundness and 6-Block Weil Restriction Obstructions"
+type: software
+authors:
+  - family-names: "Dong"
+    given-names: "Stella Tingjin"
+    affiliation: "Independent Researcher"
+repository-code: "https://github.com/arche-research/arche-fold"
+license: "Apache-2.0 OR MIT"
+date-released: "2026-12-15"
+keywords:
+  - "ARCHE"
+  - "ArcheFold"
+  - "Arche-ArcFRS-KB12"
+  - "Lean 4"
+  - "Folded Reed-Solomon"
+  - "Proximity Gaps"
+  - "Weil Restriction"
+  - "KoalaBear"
+  - "Formal Verification"
+  - "Zero-Knowledge Proofs"
