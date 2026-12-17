@@ -1,6 +1,6 @@
 # ArcheFold (`Arche-ArcFRS-KB12`)
 
-[`Lean 4 v4.36.0`](lean-toolchain) · [`ArkLib @ 151fd294`](lakefile.toml) · [`0 sorry · 0 admit · 0 native_decide · 0 warnings`](Arche/AxiomAudit.lean) · [`autoImplicit = false`](lakefile.toml) · [`Apache-2.0 OR MIT`](LICENSE-APACHE) · [`DOI: 10.5281/zenodo.25282851`](CITATION.cff)
+[`Lean 4 v4.36.0`](lean-toolchain) · [`ArkLib @ 151fd294`](lakefile.toml) · [`0 sorry · 0 admit · 0 native_decide · 0 warnings`](Arche/AxiomAudit.lean) · [`autoImplicit = false`](lakefile.toml) · [`Apache-2.0 OR MIT`](LICENSE-APACHE) · [`DOI: 10.5281/zenodo.25309576`](https://doi.org/10.5281/zenodo.25309576)
 
 > **Arche Research:** [arche-research.org](https://arche-research.org) · **Enterprise Licensing, Custom Formal Verification & PQ Migration:** [arche-research.org/#engage](https://arche-research.org/#engage) · [`enterprise@arche-research.org`](mailto:enterprise@arche-research.org) · **Grants:** [`grants@arche-research.org`](mailto:grants@arche-research.org)
 
@@ -175,8 +175,9 @@ The public reference Lean 4 specification and proofs in this repository are dual
   title        = {{ArcheFold}: Breaking the Sub-Quadratic $\mathbb{F}_{p^6}$ Proximity Barrier: Quantitative Obstructions, the Middle Chaotic Regime, and Machine-Checked Contiguous Power-Arc Folding over $\mathbb{F}_{p^{12}}$},
   howpublished = {Cryptology ePrint Archive, Paper 2026/XXXX (pending)},
   year         = {2026},
+  doi          = {10.5281/zenodo.25309576},
   url          = {https://github.com/arche-research/arche-fold},
-  note         = {Lean 4 artifact archived at Zenodo DOI: 10.5281/zenodo.25282851}
+  note         = {Lean 4 artifact (v1.1.0) archived at Zenodo DOI: 10.5281/zenodo.25309576}
 }
 ```
 
