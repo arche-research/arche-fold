@@ -2,7 +2,15 @@
 
 [`Lean 4 v4.36.0`](lean-toolchain) · [`ArkLib @ 151fd294`](lakefile.toml) · [`0 sorry · 0 admit · 0 native_decide · 0 warnings`](Arche/AxiomAudit.lean) · [`autoImplicit = false`](lakefile.toml) · [`Apache-2.0 OR MIT`](LICENSE-APACHE) · [`DOI: 10.5281/zenodo.25282851`](CITATION.cff)
 
-**ArcheFold** is a kernel-checked Lean 4 formalization of the Weil-6 subfield rank-reduction obstruction on KoalaBear $\mathbb{F}_{p^6}$, the **Arche-ArcFRS-KB12** contiguous power-arc folded Reed–Solomon commitment over $\mathbb{F}_{p^{12}}$, and an unconditional, machine-verified two-word Folded-RS affine-line correlated-agreement theorem (`folded_rs_affine_line_mca`).
+> **Arche Research:** [arche-research.org](https://arche-research.org) · **Enterprise Licensing, Custom Formal Verification & PQ Migration:** [arche-research.org/#engage](https://arche-research.org/#engage) · [`enterprise@arche-research.org`](mailto:enterprise@arche-research.org) · **Grants:** [`grants@arche-research.org`](mailto:grants@arche-research.org)
+
+**ArcheFold** (**Pillar I** of the [`Arche` Post-Quantum Verification Suite](https://github.com/arche-research)) is a kernel-checked Lean 4 formalization of the Weil-6 subfield rank-reduction obstruction on KoalaBear $\mathbb{F}_{p^6}$, the **Arche-ArcFRS-KB12** contiguous power-arc folded Reed–Solomon commitment over $\mathbb{F}_{p^{12}}$, and an unconditional, machine-verified two-word Folded-RS affine-line correlated-agreement theorem (`folded_rs_affine_line_mca`).
+
+| Pillar | Project | Orthogonal Domain | Mathematical Foundation & Cross-Pillar Bridge |
+| :--- | :--- | :--- | :--- |
+| **Pillar I** | **[`ArcheFold`](https://github.com/arche-research/arche-fold)** *(this repo, `v1.1.0`)* | **Code-Based IOPP & Proximity (`Folded-RS` SNARKs)** | KoalaBear $\mathbb{F}_{p^{12}}$ arc-sampled Folded-RS MCA (`5,465` LOC, `37/37` thms; $\leftrightarrow$ bridged to Pillar II via `Northstar`) |
+| **Pillar II** | [`ArcheLat`](https://github.com/arche-research/arche-lat) (`v1.0.0`) | Lattice Folding & Verifiable FHE | Cyclotomic $R_q = \mathbb{Z}_q[X]/(X^d+1)$, tight challenges, Rényi-2 blinding & `Northstar` KoalaBear bridge (`6,037` LOC, `68/68` decls) |
+| **Pillar III** | [`ArcheFN`](https://github.com/arche-research/arche-fn) (`v1.0.0`) | NIST FIPS 206 Signatures (`FN-DSA` / Falcon) | Zero-float `Q64.64` NTRU fixed-point signing (`6,075` LOC, `76/76` thms; $\leftrightarrow$ shares pure-$\mathbb{Q}$ Rényi-2 calculus with Pillar II) |
 
 Across `5,465` lines of warning-free Lean (`7` modules, `37` audited theorems), the formalization certifies concrete soundness at `91.96b` (`< 2^{-267}` affine-line error, `131.74 KB` round-0 proof) and `100.65b` (`< 2^{-217}` affine-line error, `156.48 KB`), establishes an unobstructed upper corridor that surpasses both legacy fixed-field universal impossibility walls (`125.14b` at $N = 2^{21}$, `126.56b` at $N = 2^{24}$, `127.64b` at $\varepsilon = 2^{-10}$, approaching the `128.00b` RS capacity), and bounds balanced single-pole rational-pencil attacks to `127.82–127.91b`.
 
@@ -149,6 +157,15 @@ Subsequent research and engineering phases build directly on this foundation:
 2. **Multi-Round Folding Composition**: Compose Round-0 ArcheFold commitments with antipodal radix-2 arc folding or DEEP-STIR / WHIR inner rounds on the compressed $\mu_{2^{15}}$ domain while preserving $\mathbb{F}_p$-native Round-0 NTTs, evaluated on full state-proof benchmarks.
 3. **Vectorized Rust Reference Implementation**: Publish a dual-licensed (`Apache-2.0 OR MIT`) SIMD Rust prover and verifier covering 31-bit KoalaBear NTTs, $\mathbb{F}_{p^{12}}$ extension-tower arithmetic, cache-aligned $256\text{ B}/512\text{ B}$ Merkle trees (SHA-256 / BLAKE3 / Poseidon2), and $\mathbb{F}_{p^6} \to \mathbb{F}_{p^{12}}$ protocol migration tooling.
 4. **Characteristic-2 Binary-Tower Extension (`ArcheSub`)**: Extend both the folded-arc commitment and the parametric correlated-agreement proof engine to binary-tower fields (degree-6 extension over $\mathbb{F}_{2^{64}}$ with additive-subspace folded arcs) to clear both the low-window binary plateau (`~64.49b` / `64.39b` `GradedShear` LP ceiling) and the `106.24b` universal impossibility wall.
+
+## Enterprise Licensing, Custom Formal Verification & Grants
+
+The public reference Lean 4 specification and proofs in this repository are dual-licensed under `Apache-2.0 OR MIT`. Organizations seeking production deployment, protocol verification, or roadmap sponsorship can engage **Arche Research** directly:
+
+- **Custom Formal Verification & zkVM Audits:** End-to-end zero-`sorry` Lean 4 mechanization for FRI/STIR/WHIR/Folded-RS IOPPs, proximity-gap analyses, and custom zkVM security proofs.
+- **Commercial SIMD/GPU Backends & Enterprise SLAs:** Production-accelerated KoalaBear $\mathbb{F}_{p^{12}}$ provers/verifiers, $\mathbb{F}_{p^6} \to \mathbb{F}_{p^{12}}$ migration engineering, and commercial support agreements.
+- **Public-Goods Ecosystem Grants:** Direct co-funding for Milestones 1–4 above (`ArkLib` composition, multi-round folding, vectorized Rust reference, and binary-tower `ArcheSub`).
+- **Contact:** [arche-research.org/#engage](https://arche-research.org/#engage) · Enterprise & Licensing: [`enterprise@arche-research.org`](mailto:enterprise@arche-research.org) · Grants: [`grants@arche-research.org`](mailto:grants@arche-research.org) · Security: [`security@arche-research.org`](mailto:security@arche-research.org)
 
 ## Citation
 
