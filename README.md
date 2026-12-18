@@ -2,15 +2,34 @@
 
 [`Lean 4 v4.36.0`](lean-toolchain) · [`ArkLib @ 151fd294`](lakefile.toml) · [`0 sorry · 0 admit · 0 native_decide · 0 warnings`](Arche/AxiomAudit.lean) · [`autoImplicit = false`](lakefile.toml) · [`Apache-2.0 OR MIT`](LICENSE-APACHE) · [`DOI: 10.5281/zenodo.25309576`](https://doi.org/10.5281/zenodo.25309576)
 
-> **Arche Research:** [arche-research.org](https://arche-research.org) · **Enterprise Licensing, Custom Formal Verification & PQ Migration:** [arche-research.org/#engage](https://arche-research.org/#engage) · [`enterprise@arche-research.org`](mailto:enterprise@arche-research.org) · **Grants:** [`grants@arche-research.org`](mailto:grants@arche-research.org)
+> **Arche — The Universal Axiom Collider:** [arche-research.org](https://arche-research.org) · **Logos (Universal Causal Runtime, Launching April 2027):** [Early Access](https://arche-research.org/#mandate) · **Enterprise & Grants:** [arche-research.org/#engage](https://arche-research.org/#engage) · [`enterprise@arche-research.org`](mailto:enterprise@arche-research.org)
 
-**ArcheFold** (**Pillar I** of the [`Arche` Post-Quantum Verification Suite](https://github.com/arche-research)) is a kernel-checked Lean 4 formalization of the Weil-6 subfield rank-reduction obstruction on KoalaBear $\mathbb{F}_{p^6}$, the **Arche-ArcFRS-KB12** contiguous power-arc folded Reed–Solomon commitment over $\mathbb{F}_{p^{12}}$, and an unconditional, machine-verified two-word Folded-RS affine-line correlated-agreement theorem (`folded_rs_affine_line_mca`).
+**ArcheFold** (**Pillar I** of [`Arche`](https://github.com/arche-research) Series I) is an **information-theoretically sound**, kernel-checked Lean 4.36.0 formalization resolving the **Ethereum Foundation Proximity Prize** bottleneck ($\rho = 1/2$, $\varepsilon^* = 2^{-128}$, $t = 128$): proving the Weil-6 subfield rank-reduction obstruction on KoalaBear $\mathbb{F}_{p^6}$, introducing **Arche-ArcFRS-KB12** contiguous power-arc folded Reed–Solomon commitments over $\mathbb{F}_{p^{12}}$, and delivering the first unconditional, conjecture-free Lean 4 two-word Folded-RS affine-line correlated-agreement theorem (`folded_rs_affine_line_mca`).
+
+### Headline Impact (`Legacy EF Baseline → ArcheFold v1.1.0`)
+
+| Metric | Legacy Fixed-Field Baseline | **`ArcheFold v1.1.0`** | Structural Gain |
+| :--- | :--- | :--- | :--- |
+| **Certified Soundness** ($\rho = 1/2, t = 128$) | `~69.86b` prime (`bo8` `70.83b`) / `~64.49b` binary | **`91.96b`** (T1) · **`100.65b`** (T2) · **`126.56b`** corridor | **Clears both `116.13b` & `106.24b` Tier III walls** |
+| **Formal Proof Footprint** | `190,937 LOC` stack (`108,350 LOC` `bo8` core) | **`777 LOC` core / `4,551 LOC` full MCA** (`37/37` thms) | **`140×–245×` core / `24×` full compression** |
+| **Unconditional MCA Error** | Unproved above `70.83b` ($\mathbb{F}_{p^6}$ overflows) | **`< 2⁻²⁶⁷`** (T1) · **`< 2⁻²¹⁷`** (T2) | **`+139b` / `+89b` margin past `2⁻¹²⁸`, 0 conjectures** |
+| **Round-0 Proof & Verifier Cost** | `173.57 KB` ext (`141.06 KB` base) · `2¹⁸` Merkle nodes | **`131.74 KB`** (T1) · **`2¹⁵`/`2¹⁴`** Merkle nodes | **`-24.1%` ext size · `-35.7%/-45.4%` hashes · `8×–16×` nodes** |
+
+### Orthogonal Verification Topology & Crypto-Agility (`Arche` Series I)
+
+<p align="center">
+  <a href="https://arche-research.org/#trilogy">
+    <img src="https://raw.githubusercontent.com/arche-research/.github/main/assets/arche-trilogy-architecture.svg" alt="Arche Series I Orthogonal Verification Topology and Heterogeneous Crypto-Agility" width="100%" />
+  </a>
+</p>
 
 | Pillar | Project | Orthogonal Domain | Mathematical Foundation & Cross-Pillar Bridge |
 | :--- | :--- | :--- | :--- |
-| **Pillar I** | **[`ArcheFold`](https://github.com/arche-research/arche-fold)** *(this repo, `v1.1.0`)* | **Code-Based IOPP & Proximity (`Folded-RS` SNARKs)** | KoalaBear $\mathbb{F}_{p^{12}}$ arc-sampled Folded-RS MCA (`5,465` LOC, `37/37` thms; $\leftrightarrow$ bridged to Pillar II via `Northstar`) |
-| **Pillar II** | [`ArcheLat`](https://github.com/arche-research/arche-lat) (`v1.0.0`) | Lattice Folding & Verifiable FHE | Cyclotomic $R_q = \mathbb{Z}_q[X]/(X^d+1)$, tight challenges, Rényi-2 blinding & `Northstar` KoalaBear bridge (`6,037` LOC, `68/68` decls) |
-| **Pillar III** | [`ArcheFN`](https://github.com/arche-research/arche-fn) (`v1.0.0`) | NIST FIPS 206 Signatures (`FN-DSA` / Falcon) | Zero-float `Q64.64` NTRU fixed-point signing (`6,075` LOC, `76/76` thms; $\leftrightarrow$ shares pure-$\mathbb{Q}$ Rényi-2 calculus with Pillar II) |
+| **Pillar I** | **[`ArcheFold`](https://github.com/arche-research/arche-fold)** *(this repo, `v1.1.0`)* | **Information-Theoretic Code-Based IOPP (`Folded-RS`)** | KoalaBear $\mathbb{F}_{p^{12}}$ arc-sampled Folded-RS MCA (`5,465` LOC, `37/37` thms; $\leftrightarrow$ bridged to Pillar II via `Northstar`) |
+| **Pillar II** | [`ArcheLat`](https://github.com/arche-research/arche-lat) (`v1.0.0`) | Cyclotomic Lattice Folding & Verifiable FHE | Cyclotomic $R_q = \mathbb{Z}_q[X]/(X^d+1)$, tight challenges (`4.13×`), Rényi-2 blinding (`k=28→5`, `5.86×` faster) & `Northstar` $\mathbb{F}_{p^{12}}$ bridge (`6,037` LOC, `68/68` decls) |
+| **Pillar III** | [`ArcheFN`](https://github.com/arche-research/arche-fn) (`v1.0.0`) | NIST FIPS 206 Zero-Float Signatures (`FN-DSA`) | Zero-float `Q64.64` NTRU fixed-point signing (`2⁵⁵→2⁹⁶` sigs, `563/27.5 μs`, `6,075` LOC, `76/76` thms; $\leftrightarrow$ shares pure-$\mathbb{Q}$ Rényi-2 calculus with Pillar II) |
+
+> **Architecture Note — Homologous Verification Kernel, Heterogeneous Crypto-Agility:** All three Series I pillars share one Lean 4.36.0 bare-kernel verification substrate while decoupling hardness assumptions. In the **Nominal Performance Regime** (`Lattice + Code-Based IOPP`), `ArcheFN` + `ArcheLat` + `ArcheFold` maximize bandwidth and latency efficiency. In a **Lattice-Fallback Regime** (`Lattice-Free: Code + Hash`), because **`ArcheFold` itself is information-theoretically sound—assuming neither lattices nor hashes in its core proof** (symmetric hashing enters only via Merkle/Fiat–Shamir SNARK compilation)—systems can decouple `ArcheLat` and `ArcheFN` while retaining the same Lean 4 trust base and pairing `ArcheFold` with hash-based signature primitives.
 
 Across `5,465` lines of warning-free Lean (`7` modules, `37` audited theorems), the formalization certifies concrete soundness at `91.96b` (`< 2^{-267}` affine-line error, `131.74 KB` round-0 proof) and `100.65b` (`< 2^{-217}` affine-line error, `156.48 KB`), establishes an unobstructed upper corridor that surpasses both legacy fixed-field universal impossibility walls (`125.14b` at $N = 2^{21}$, `126.56b` at $N = 2^{24}$, `127.64b` at $\varepsilon = 2^{-10}$, approaching the `128.00b` RS capacity), and bounds balanced single-pole rational-pencil attacks to `127.82–127.91b`.
 
@@ -160,12 +179,14 @@ Subsequent research and engineering phases build directly on this foundation:
 
 ## Enterprise Licensing, Custom Formal Verification & Grants
 
-The public reference Lean 4 specification and proofs in this repository are dual-licensed under `Apache-2.0 OR MIT`. Organizations seeking production deployment, protocol verification, or roadmap sponsorship can engage **Arche Research** directly:
+The public reference Lean 4 specification and proofs in this repository are dual-licensed under `Apache-2.0 OR MIT`. Organizations seeking production deployment, protocol verification, `Logos` Early Access (April 2027), or roadmap sponsorship can engage **Arche & Logos Research** directly:
 
 - **Custom Formal Verification & zkVM Audits:** End-to-end zero-`sorry` Lean 4 mechanization for FRI/STIR/WHIR/Folded-RS IOPPs, proximity-gap analyses, and custom zkVM security proofs.
 - **Commercial SIMD/GPU Backends & Enterprise SLAs:** Production-accelerated KoalaBear $\mathbb{F}_{p^{12}}$ provers/verifiers, $\mathbb{F}_{p^6} \to \mathbb{F}_{p^{12}}$ migration engineering, and commercial support agreements.
 - **Public-Goods Ecosystem Grants:** Direct co-funding for Milestones 1–4 above (`ArkLib` composition, multi-round folding, vectorized Rust reference, and binary-tower `ArcheSub`).
 - **Contact:** [arche-research.org/#engage](https://arche-research.org/#engage) · Enterprise & Licensing: [`enterprise@arche-research.org`](mailto:enterprise@arche-research.org) · Grants: [`grants@arche-research.org`](mailto:grants@arche-research.org) · Security: [`security@arche-research.org`](mailto:security@arche-research.org)
+
+*Founder & Principal Architect: **Stella Tingjin Dong**, Arche & Logos Research · Universal Axioms, Deterministic Causal Runtimes & Machine-Verified Systems · ORCID: [0009-0003-0636-4761](https://orcid.org/0009-0003-0636-4761)*
 
 ## Citation
 
