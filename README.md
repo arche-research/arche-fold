@@ -186,7 +186,7 @@ The public reference Lean 4 specification and proofs in this repository are dual
 - **Public-Goods Ecosystem Grants:** Direct co-funding for Milestones 1–4 above (`ArkLib` composition, multi-round folding, vectorized Rust reference, and binary-tower `ArcheSub`).
 - **Contact:** [arche-research.org/#engage](https://arche-research.org/#engage) · Enterprise & Licensing: [`enterprise@arche-research.org`](mailto:enterprise@arche-research.org) · Grants: [`grants@arche-research.org`](mailto:grants@arche-research.org) · Security: [`security@arche-research.org`](mailto:security@arche-research.org)
 
-*Founder & Principal Architect: **Stella Tingjin Dong**, Arche Research · Universal Axioms, Formal Verification & Machine-Verified Systems · ORCID: [0009-0003-0636-4761](https://orcid.org/0009-0003-0636-4761)*
+*Founder & Chief Scientist: **Stella Tingjin Dong**, Arche Research · Universal Axioms, Formal Verification & Machine-Verified Systems · ORCID: [0009-0003-0636-4761](https://orcid.org/0009-0003-0636-4761)*
 
 ## Citation
 
