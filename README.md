@@ -2,7 +2,7 @@
 
 [`Lean 4 v4.36.0`](lean-toolchain) · [`ArkLib @ 151fd294`](lakefile.toml) · [`0 sorry · 0 admit · 0 native_decide · 0 warnings`](Arche/AxiomAudit.lean) · [`autoImplicit = false`](lakefile.toml) · [`Apache-2.0 OR MIT`](LICENSE-APACHE) · [`DOI: 10.5281/zenodo.25309576`](https://doi.org/10.5281/zenodo.25309576)
 
-> **Arche — The Universal Axiom Collider:** [arche-research.org](https://arche-research.org) · **Logos (Universal Causal Runtime, Launching April 2027):** [Early Access](https://arche-research.org/#mandate) · **Enterprise & Grants:** [arche-research.org/#engage](https://arche-research.org/#engage) · [`enterprise@arche-research.org`](mailto:enterprise@arche-research.org)
+> **Arche Research:** [arche-research.org](https://arche-research.org) · **Enterprise Licensing, Custom Formal Verification & PQ Migration:** [arche-research.org/#engage](https://arche-research.org/#engage) · [`enterprise@arche-research.org`](mailto:enterprise@arche-research.org) · **Grants:** [`grants@arche-research.org`](mailto:grants@arche-research.org)
 
 **ArcheFold** (**Pillar I** of [`Arche`](https://github.com/arche-research) Series I) is an **information-theoretically sound**, kernel-checked Lean 4.36.0 formalization resolving the **Ethereum Foundation Proximity Prize** bottleneck (`ρ = 1/2`, `ε* = 2⁻¹²⁸`, `t = 128`): proving the Weil-6 subfield rank-reduction obstruction on KoalaBear F<sub>p<sup>6</sup></sub>, introducing **Arche-ArcFRS-KB12** contiguous power-arc folded Reed–Solomon commitments over F<sub>p<sup>12</sup></sub>, and delivering the first unconditional, conjecture-free Lean 4 two-word Folded-RS affine-line correlated-agreement theorem (`folded_rs_affine_line_mca`).
 
@@ -179,14 +179,14 @@ Subsequent research and engineering phases build directly on this foundation:
 
 ## Enterprise Licensing, Custom Formal Verification & Grants
 
-The public reference Lean 4 specification and proofs in this repository are dual-licensed under `Apache-2.0 OR MIT`. Organizations seeking production deployment, protocol verification, `Logos` Early Access (April 2027), or roadmap sponsorship can engage **Arche & Logos Research** directly:
+The public reference Lean 4 specification and proofs in this repository are dual-licensed under `Apache-2.0 OR MIT`. Organizations seeking production deployment, protocol verification, or roadmap sponsorship can engage **Arche Research** directly:
 
 - **Custom Formal Verification & zkVM Audits:** End-to-end zero-`sorry` Lean 4 mechanization for FRI/STIR/WHIR/Folded-RS IOPPs, proximity-gap analyses, and custom zkVM security proofs.
 - **Commercial SIMD/GPU Backends & Enterprise SLAs:** Production-accelerated KoalaBear F<sub>p<sup>12</sup></sub> provers/verifiers, F<sub>p<sup>6</sup></sub> → F<sub>p<sup>12</sup></sub> migration engineering, and commercial support agreements.
 - **Public-Goods Ecosystem Grants:** Direct co-funding for Milestones 1–4 above (`ArkLib` composition, multi-round folding, vectorized Rust reference, and binary-tower `ArcheSub`).
 - **Contact:** [arche-research.org/#engage](https://arche-research.org/#engage) · Enterprise & Licensing: [`enterprise@arche-research.org`](mailto:enterprise@arche-research.org) · Grants: [`grants@arche-research.org`](mailto:grants@arche-research.org) · Security: [`security@arche-research.org`](mailto:security@arche-research.org)
 
-*Founder & Principal Architect: **Stella Tingjin Dong**, Arche & Logos Research · Universal Axioms, Deterministic Causal Runtimes & Machine-Verified Systems · ORCID: [0009-0003-0636-4761](https://orcid.org/0009-0003-0636-4761)*
+*Founder & Principal Architect: **Stella Tingjin Dong**, Arche Research · Universal Axioms, Formal Verification & Machine-Verified Systems · ORCID: [0009-0003-0636-4761](https://orcid.org/0009-0003-0636-4761)*
 
 ## Citation
 
