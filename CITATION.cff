@@ -1,37 +1,40 @@
 cff-version: 1.2.0
-message: "If you use ArcheFold or cite the accompanying paper, please cite it as below."
-title: "ArcheFold: Breaking the Sub-Quadratic F_{p^6} Proximity Barrier"
-version: "1.1.0"
-date-released: "2026-12-17"
+message: "If you use ArcheFold or cite the accompanying paper, please cite it as below. Dual-licensed under Apache-2.0 OR MIT (see LICENSE-APACHE and LICENSE-MIT)."
+title: "ArcheFold: Machine-Verified Folded Reed-Solomon Proximity Gaps — Sub-Quadratic F_{p^6} Subfield Obstructions, Unconditional Contiguous Power-Arc Correlated Agreement over F_{p^12}, and Adaptive Multi-Round Soundness"
+version: "1.2.0"
+date-released: "2026-12-25"
 type: software
 authors:
   - given-names: "Stella Tingjin"
     family-names: "Dong"
     orcid: "https://orcid.org/0009-0003-0636-4761"
-    affiliation: "Independent Researcher"
+    affiliation: "Arche Research"
 repository-code: "https://github.com/arche-research/arche-fold"
 url: "https://github.com/arche-research/arche-fold"
-doi: "10.5281/zenodo.25282851"
+doi: "10.5281/zenodo.25309576"
 license: Apache-2.0
 keywords:
   - post-quantum cryptography
   - Reed-Solomon codes
   - folded Reed-Solomon
   - proximity gaps
+  - correlated agreement
+  - IOPP
+  - Fiat-Shamir grinding
   - Lean 4
   - formal verification
   - ArkLib
   - KoalaBear
 preferred-citation:
   type: report
-  title: "ArcheFold: Breaking the Sub-Quadratic F_{p^6} Proximity Barrier: Quantitative Obstructions, the Middle Chaotic Regime, and Machine-Checked Contiguous Power-Arc Folding over F_{p^12}"
+  title: "ArcheFold: Machine-Verified Folded Reed-Solomon Proximity Gaps: Sub-Quadratic F_{p^6} Subfield Obstructions, Unconditional Contiguous Power-Arc Correlated Agreement over F_{p^12}, and Adaptive Multi-Round Soundness"
   authors:
     - given-names: "Stella Tingjin"
       family-names: "Dong"
       orcid: "https://orcid.org/0009-0003-0636-4761"
-      affiliation: "Independent Researcher"
+      affiliation: "Arche Research"
   year: 2026
   month: 12
   institution:
-    name: "Cryptology ePrint Archive"
+    name: "Zenodo Archival Preprint"
   url: "https://github.com/arche-research/arche-fold"

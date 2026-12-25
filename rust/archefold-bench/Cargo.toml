@@ -1,0 +1,13 @@
+[package]
+name = "archefold-bench"
+version = "1.2.0"
+edition = "2021"
+license = "Apache-2.0 OR MIT"
+description = "Zero-dependency no_std KoalaBear extension towers (Fp8/Fp9/Fp12), strided contiguous-arc folding, and bilateral cap-pruned Poseidon2 Merkle verifier"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
