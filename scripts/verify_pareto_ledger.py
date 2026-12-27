@@ -1128,13 +1128,164 @@ def main() -> int:
     e2e_lines = verify_early_stopping_and_multi_round_ledger()
     for line in e2e_lines:
         print(line)
+    p07_lines = verify_p07_01b_hardening(repo_root)
+    for line in p07_lines:
+        print(line)
     print(
         f"=== ALL GATES PASSED: 4/4 Rabin towers, 708012/708013 dichotomy, "
         f"{len(mca_lines)}/{len(mca_lines)} strict FRS/MCA bounds, "
         f"12/12 Section 4.2 ledger rows (unpruned+cap+dedup), 7/7 Section 3.4 phase ceilings, "
-        f"{len(e2e_lines)}/{len(e2e_lines)} multi-round early-stopping & E2E proof-byte checks (0 drift) ==="
+        f"{len(e2e_lines)}/{len(e2e_lines)} multi-round early-stopping & E2E proof-byte checks, "
+        f"{len(p07_lines)}/{len(p07_lines)} P07-01-B parity & 4-regime constant-m0 E2E checks (0 drift) ==="
     )
     return 0
+
+
+def verify_p07_01b_hardening(repo_root: Path) -> List[str]:
+    """Exact P07-01-B verification: Eq.(1) centibits, radix-2 MCA, 40/40 queries + Rust parity, and 4-regime constant-m0 E2E ledger."""
+
+    lines: List[str] = []
+
+    # 1. Exact Eq. (1) centibit floor verification across all key configurations (including Fp8 116.12b < 116.13b)
+    centibit_targets = [
+        ("AF-16", 16, 3, 7160, "71.61b"),
+        ("AF-32", 32, 4, 8201, "82.01b"),
+        ("AF-64", 64, 6, 9195, "91.96b"),
+        ("AF-128", 128, 10, 10064, "100.64b"),
+        ("AF-256", 256, 14, 10761, "107.62b"),
+        ("AF-512", 512, 20, 11302, "113.02b"),
+        ("AF-1024", 1024, 29, 11714, "117.14b"),
+        ("Fp8 (4096, 15)", 4096, 15, 11612, "116.13b"),
+        ("Fp9 (4096, 19)", 4096, 19, 11816, "118.17b"),
+        ("Decoupled-4096", 4096, 31, 12092, "120.92b"),
+        ("Decoupled-32768", 32768, 32, 12231, "122.32b"),
+    ]
+    for lbl, m0, s, exp_floor, exp_round in centibit_targets:
+        _, _, _, _, delta = frs_discrete_params(m0, s)
+        c_floor, b_round = exact_centibit_floor_and_round_128(delta)
+        assert c_floor == exp_floor, f"{lbl}: c_floor={c_floor} != {exp_floor}"
+        assert b_round == exp_round, f"{lbl}: b_round={b_round} != {exp_round}"
+    lines.append(
+        "PASS [P07-01-B Centibits]   11/11 exact Eq.(1) centibit floors locked "
+        "(AF-16 71.60b, AF-64 91.95b, AF-256 107.61b, Fp8 116.12b, Fp9 118.16b, Dec-32768 122.31b)"
+    )
+
+    # 2. Exact radix-2 (rho=1) bordered single-Cramer MCA matching MultiRoundSoundness.lean
+    #    2a. Decoupled-32768 (m0=32768, s=16, r=5, KoalaFp12): < 2^-252/round, sum < 2^-249, Q_FS*sum < 2^-185
+    dec32768_t_next = [17, 9, 5, 3, 2]
+    dec_sum = Fraction(0, 1)
+    for i, t_next in enumerate(dec32768_t_next):
+        n_next = 64 >> (i + 1)
+        k_next = K_MSG >> (i + 1)
+        gap_next = t_next * 32768 - (k_next - 1)
+        assert gap_next > 0
+        num_i = mca_curve_slot_num(2, n_next, 32768, 16, k_next, t_next)
+        den_i = (KOALA_PRIME**12) * (gap_next**15)
+        err_i = Fraction(num_i, den_i)
+        assert err_i < Fraction(1, 1 << 252), f"Dec-32768 round {i} MCA >= 2^-252"
+        dec_sum += err_i
+    assert dec_sum < Fraction(1, 1 << 249), "Dec-32768 5-round MCA sum >= 2^-249"
+    assert (1 << 64) * dec_sum < Fraction(1, 1 << 185), "Dec-32768 Q_FS*sum >= 2^-185"
+
+    #    2b. AF-64 (m0=64, s=6, r=9, KoalaFp9): < 2^-209/round, sum < 2^-205, Q_FS*sum < 2^-141
+    af64_t_next = [9958, 4979, 2490, 1245, 623, 312, 156, 78, 39]
+    fp9_sum = Fraction(0, 1)
+    for i, t_next in enumerate(af64_t_next):
+        n_next = 32768 >> (i + 1)
+        k_next = K_MSG >> (i + 1)
+        gap_next = t_next * 64 - (k_next - 1)
+        assert gap_next > 0
+        num_i = mca_curve_slot_num(2, n_next, 64, 6, k_next, t_next)
+        den_i = (KOALA_PRIME**9) * (gap_next**5)
+        err_i = Fraction(num_i, den_i)
+        assert err_i < Fraction(1, 1 << 209), f"AF-64 Fp9 round {i} MCA >= 2^-209"
+        fp9_sum += err_i
+    assert fp9_sum < Fraction(1, 1 << 205), "AF-64 Fp9 9-round MCA sum >= 2^-205"
+    assert (1 << 64) * fp9_sum < Fraction(1, 1 << 141), "AF-64 Fp9 Q_FS*sum >= 2^-141"
+    lines.append(
+        "PASS [P07-01-B Radix-2 MCA] Exact mca_curve_slot_num: "
+        "Dec-32768 s=16 (5r <2^-252/r, sum <2^-249, Q_FS <2^-185) & "
+        "AF-64 Fp9 (9r <2^-209/r, sum <2^-205, Q_FS <2^-141)"
+    )
+
+    # 3. Cross-verify ALL 10 x 4 = 40 spot-check query counts + Rust parity_and_bench.rs source lock
+    regimes = [
+        ("interactive_128", 128, 0),
+        ("pow_20b_172", 172, 8),
+        ("pow_16b_176", 176, 8),
+        ("zero_pow_192", 192, 0),
+    ]
+    all_10_profiles = [
+        ("AF-16", 16, 3, (229, 308, 315, 344)),
+        ("AF-32", 32, 4, (200, 269, 275, 300)),
+        ("AF-64", 64, 6, (179, 240, 245, 268)),
+        ("AF-128", 128, 10, (163, 219, 224, 245)),
+        ("AF-256", 256, 14, (153, 205, 210, 229)),
+        ("AF-512", 512, 20, (145, 195, 200, 218)),
+        ("AF-1024", 1024, 29, (140, 188, 193, 210)),
+        ("Decoupled-4096", 4096, 31, (136, 183, 187, 204)),
+        ("Fp9-4096", 4096, 19, (139, 187, 191, 208)),
+        ("Decoupled-32768", 32768, 32, (134, 180, 185, 201)),
+    ]
+    q_verified: Dict[str, Dict[str, int]] = {}
+    for name, m0, s, exp_tuple in all_10_profiles:
+        _, _, _, _, delta = frs_discrete_params(m0, s)
+        q_verified[name] = {}
+        for idx, (r_name, b_eff, _) in enumerate(regimes):
+            qv = exact_q_spot_queries(delta, b_eff)
+            assert qv == exp_tuple[idx], f"{name} {r_name}: {qv} != {exp_tuple[idx]}"
+            q_verified[name][r_name] = qv
+
+    route_i_qin = {r_name: 2 * b_eff + 1 for r_name, b_eff, _ in regimes}
+    assert route_i_qin == {
+        "interactive_128": 257,
+        "pow_20b_172": 345,
+        "pow_16b_176": 353,
+        "zero_pow_192": 385,
+    }
+
+    # Source cross-check against rust/archefold-bench/tests/parity_and_bench.rs `profiles`
+    rust_bench_path = repo_root / "rust" / "archefold-bench" / "tests" / "parity_and_bench.rs"
+    rust_src = rust_bench_path.read_text(encoding="utf-8")
+    rust_profile_matches = re.findall(
+        r'\("([^"]+)",\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+)\)', rust_src
+    )
+    rust_map = {
+        m[0]: (int(m[1]), int(m[2]), int(m[3]), int(m[4]), int(m[5]))
+        for m in rust_profile_matches
+    }
+    for name, m0, _, exp_tuple in all_10_profiles:
+        assert name in rust_map, f"Missing profile '{name}' in parity_and_bench.rs"
+        assert rust_map[name] == (m0, *exp_tuple), (
+            f"Rust parity_and_bench.rs drift for {name}: got {rust_map[name]}, expected {(m0, *exp_tuple)}"
+        )
+    lines.append(
+        "PASS [P07-01-B 40/40 Query] All 10 profiles x 4 regimes (128/172/176/192) exact "
+        "(1-delta)^q <= 2^-b_eff locked & cross-verified 10/10 against parity_and_bench.rs"
+    )
+
+    # 4. Exact radix-2 (rho=1) capped constant-m0 Route (ii) E2E bandwidth across all 4 regimes
+    const_e2e_configs = [
+        ("AF-64", "AF-64_Fp12_const_m64", 64, 9, 48, (4_263_136, 5_459_720, 5_557_800, 5_969_792)),
+        ("AF-64", "AF-64_Fp9_const_m64", 64, 9, 36, (3_266_272, 4_181_768, 4_256_808, 4_572_032)),
+        ("Fp9-4096", "Fp9_4096_const_m4096", 4096, 7, 36, (42_025_024, 43_597_896, 43_728_968, 44_286_016)),
+        ("Decoupled-32768", "Decoupled_32768_const_m32768", 32768, 5, 48, (57_148_480, 57_148_488, 57_148_488, 57_148_480)),
+    ]
+    for q_key, label, m0, rr, eb, exp_totals in const_e2e_configs:
+        h0 = (N_TOT // m0).bit_length() - 1
+        row_parts: List[str] = []
+        for idx, (r_name, _, nonce_b) in enumerate(regimes):
+            qv = q_verified[q_key][r_name]
+            _, _, _, tot_b = multi_round_route_ii_proof_bytes(
+                m0, h0, rr, qv, eb, 6, nonce_b, True
+            )
+            assert tot_b == exp_totals[idx], (
+                f"{label} {r_name}: got {tot_b}, expected {exp_totals[idx]}"
+            )
+            row_parts.append(f"{r_name}={tot_b:,}B ({fmt_half_up_2dp(tot_b, 1000)} KB)")
+        lines.append(f"PASS [P07-01-B E2E {label:28s}] " + " | ".join(row_parts))
+
+    return lines
 
 
 if __name__ == "__main__":

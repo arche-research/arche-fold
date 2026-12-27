@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use ArcheFold or cite the accompanying paper, please cite it as below. Dual-licensed under Apache-2.0 OR MIT (see LICENSE-APACHE and LICENSE-MIT)."
 title: "ArcheFold: Machine-Verified Folded Reed-Solomon Proximity Gaps — Sub-Quadratic F_{p^6} Subfield Obstructions, Unconditional Contiguous Power-Arc Correlated Agreement over F_{p^12}, and Adaptive Multi-Round Soundness"
-version: "1.2.0"
-date-released: "2026-12-25"
+version: "1.3.0"
+date-released: "2026-12-26"
 type: software
 authors:
   - given-names: "Stella Tingjin"
@@ -11,7 +11,7 @@ authors:
     affiliation: "Arche Research"
 repository-code: "https://github.com/arche-research/arche-fold"
 url: "https://github.com/arche-research/arche-fold"
-doi: "10.5281/zenodo.25309576"
+doi: "10.5281/zenodo.25282850"
 license: Apache-2.0
 keywords:
   - post-quantum cryptography
@@ -35,6 +35,7 @@ preferred-citation:
       affiliation: "Arche Research"
   year: 2026
   month: 12
+  doi: "10.5281/zenodo.25626151"
   institution:
     name: "Zenodo Archival Preprint"
   url: "https://github.com/arche-research/arche-fold"

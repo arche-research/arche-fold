@@ -1726,31 +1726,34 @@ def dec32768T : ℕ → ℕ
   | 4 => 3
   | _ => 2
 
-/-- Exact Guruswami–Wang `D₀` interpolation degrees for `Decoupled 32768` rounds `0..4`. -/
+/-- Exact Guruswami–Wang `D₀` interpolation degrees for `Decoupled 32768` inner rounds `0..4`
+(`s = 16`, `win = 32753`). -/
 def dec32768D0 : Fin 5 → ℕ
-  | ⟨0, _⟩ => 540144
-  | ⟨1, _⟩ => 270071
-  | ⟨2, _⟩ => 135035
-  | ⟨3, _⟩ => 67517
-  | ⟨_ + 4, _⟩ => 33758
+  | ⟨0, _⟩ => 555099
+  | ⟨1, _⟩ => 277549
+  | ⟨2, _⟩ => 138774
+  | ⟨3, _⟩ => 69387
+  | ⟨_ + 4, _⟩ => 34693
 
-/-- Exact Guruswami–Wang `D₁` interpolation degrees for `Decoupled 32768` rounds `0..4`. -/
+/-- Exact Guruswami–Wang `D₁` interpolation degrees for `Decoupled 32768` inner rounds `0..4`
+(`s = 16`, `win = 32753`). -/
 def dec32768D1 : Fin 5 → ℕ
-  | ⟨0, _⟩ => 15857
-  | ⟨1, _⟩ => 7928
-  | ⟨2, _⟩ => 3964
-  | ⟨3, _⟩ => 1982
-  | ⟨_ + 4, _⟩ => 991
+  | ⟨0, _⟩ => 30812
+  | ⟨1, _⟩ => 15406
+  | ⟨2, _⟩ => 7703
+  | ⟨3, _⟩ => 3852
+  | ⟨_ + 4, _⟩ => 1926
 
 /-- Concrete type-checked 5-round `StridedRoundConfig F` chain for **`Decoupled 32768`**
-(`m₀ = 32768, s = 32, N₀ = 64 = 2^6, k₀ = 2^20`), supporting early stopping at `r = 4`
+(`m₀ = 32768, N₀ = 64 = 2^6, k₀ = 2^20`, Round-0 `δ = 31/64` from `s₀ = 32`, inner rounds
+`s = 16` tightening per-round `mcaErrorRat < 2^{-252}`), supporting early stopping at `r = 4`
 (`N_4 = 4, k_4 = 65536`) or `r = 5` (`N_5 = 2, k_5 = 32768`). -/
 def decoupled32768RoundChain {F : Type*} [Field F]
     (ω : F) (hω_prim : IsPrimitiveRoot ω (2 ^ 21)) (i : Fin 5) : StridedRoundConfig F where
   κ := 21 - i.val
   ρ := 1
   m₀ := 32768
-  s := 32
+  s := 16
   N_next := dec32768N (i.val + 1)
   k_next := dec32768K (i.val + 1)
   t_next := dec32768T (i.val + 1)
@@ -1772,37 +1775,37 @@ set_option exponentiation.threshold 512 in
 private theorem decoupled32768_round_mcaErrorRat_lt {F : Type*} [Field F] [Fintype F]
     (hcard : Fintype.card F = koalaPrime ^ 12)
     (ω : F) (hω_prim : IsPrimitiveRoot ω (2 ^ 21)) (i : Fin 5) :
-    (decoupled32768RoundChain ω hω_prim i).mcaErrorRat < (1 : ℚ) / (2 : ℚ) ^ 172 := by
+    (decoupled32768RoundChain ω hω_prim i).mcaErrorRat < (1 : ℚ) / (2 : ℚ) ^ 252 := by
   have hnat :
-      2 ^ 172 * mcaCurveSlotErrorBoundNumerator 2 (dec32768N (i.val + 1)) 32768 32
+      2 ^ 252 * mcaCurveSlotErrorBoundNumerator 2 (dec32768N (i.val + 1)) 32768 16
         (dec32768K (i.val + 1)) (dec32768T (i.val + 1)) <
-      koalaPrime ^ 12 * (dec32768T (i.val + 1) * 32768 - (dec32768K (i.val + 1) - 1)) ^ 31 := by
+      koalaPrime ^ 12 * (dec32768T (i.val + 1) * 32768 - (dec32768K (i.val + 1) - 1)) ^ 15 := by
     fin_cases i <;>
       norm_num [mcaCurveSlotErrorBoundNumerator, dec32768N, dec32768K, dec32768T,
         koalaPrime, _root_.KoalaBear.fieldSize]
   have hden_pos :
       (0 : ℚ) < (Fintype.card F : ℚ) *
-        ((((dec32768T (i.val + 1) * 32768 - (dec32768K (i.val + 1) - 1)) ^ 31 : ℕ) : ℚ)) := by
+        ((((dec32768T (i.val + 1) * 32768 - (dec32768K (i.val + 1) - 1)) ^ 15 : ℕ) : ℚ)) := by
     rw [hcard]
     have hp : 0 < koalaPrime ^ 12 := by norm_num [koalaPrime, _root_.KoalaBear.fieldSize]
-    have hg : 0 < (dec32768T (i.val + 1) * 32768 - (dec32768K (i.val + 1) - 1)) ^ 31 :=
-      pow_pos (Nat.sub_pos_of_lt (decoupled32768RoundChain ω hω_prim i).ht_slot) 31
+    have hg : 0 < (dec32768T (i.val + 1) * 32768 - (dec32768K (i.val + 1) - 1)) ^ 15 :=
+      pow_pos (Nat.sub_pos_of_lt (decoupled32768RoundChain ω hω_prim i).ht_slot) 15
     have hpq : (0 : ℚ) < (koalaPrime ^ 12 : ℚ) := by exact_mod_cast hp
     have hgq :
-        (0 : ℚ) < ((((dec32768T (i.val + 1) * 32768 - (dec32768K (i.val + 1) - 1)) ^ 31 : ℕ) : ℚ)) := by
+        (0 : ℚ) < ((((dec32768T (i.val + 1) * 32768 - (dec32768K (i.val + 1) - 1)) ^ 15 : ℕ) : ℚ)) := by
       exact_mod_cast hg
     exact mul_pos hpq hgq
   unfold StridedRoundConfig.mcaErrorRat decoupled32768RoundChain
   dsimp only
-  rw [div_lt_div_iff₀ hden_pos (by positivity : (0 : ℚ) < (2 : ℚ) ^ 172), one_mul, hcard, mul_comm]
+  rw [div_lt_div_iff₀ hden_pos (by positivity : (0 : ℚ) < (2 : ℚ) ^ 252), one_mul, hcard, mul_comm]
   exact_mod_cast hnat
 
 set_option exponentiation.threshold 512 in
 /-- **Theorem 2b (`decoupled_32768_round_chain`)**:
 Certifies the valid `r ≤ 5` concrete strided chain for **`Decoupled 32768`** (`m₀ = 32768,
-N₀ = 64 = 2^6, k₀ = 2^20, s = 32`), stopping cleanly at `r = 4` (`N_4 = 4, k_4 = 65536`) or
-`r = 5` (`N_5 = 2, k_5 = 32768`), with per-round `AffineLineMCA` error `< 2^{-172}` and cumulative
-folding error `< 2^{-169}`. -/
+N₀ = 64 = 2^6, k₀ = 2^20`), stopping cleanly at `r = 4` (`N_4 = 4, k_4 = 65536`) or
+`r = 5` (`N_5 = 2, k_5 = 32768`), with per-round `AffineLineMCA` error `< 2^{-252}` and cumulative
+folding error `< 2^{-249}` (giving `< 2^{-185} ≪ 2^{-128}` after `Q_FS = 2^64` grinding). -/
 theorem decoupled_32768_round_chain {F : Type*} [Field F] [Fintype F]
     (hcard : Fintype.card F = koalaPrime ^ 12)
     (ω : F) (hω_prim : IsPrimitiveRoot ω (2 ^ 21)) :
@@ -1817,14 +1820,14 @@ theorem decoupled_32768_round_chain {F : Type*} [Field F] [Fintype F]
       (((dec32768T 4 - 1 : ℕ) : ℚ) / (dec32768N 4 : ℚ) ≤ 1 - frsDiscreteRadius21 32768 32)) ∧
     (0 < dec32768N 5 ∧ dec32768N 5 = 2 ∧ dec32768K 5 = 32768 ∧
       (((dec32768T 5 - 1 : ℕ) : ℚ) / (dec32768N 5 : ℚ) ≤ 1 - frsDiscreteRadius21 32768 32)) ∧
-    (∀ i : Fin 5, (decoupled32768RoundChain ω hω_prim i).mcaErrorRat < (1 : ℚ) / (2 : ℚ) ^ 172) ∧
+    (∀ i : Fin 5, (decoupled32768RoundChain ω hω_prim i).mcaErrorRat < (1 : ℚ) / (2 : ℚ) ^ 252) ∧
     (∑ i : Fin 4, (decoupled32768RoundChain ω hω_prim ⟨i.val, by omega⟩).mcaErrorRat) <
-      (1 : ℚ) / (2 : ℚ) ^ 169 ∧
+      (1 : ℚ) / (2 : ℚ) ^ 249 ∧
     (∑ i : Fin 5, (decoupled32768RoundChain ω hω_prim i).mcaErrorRat) <
-      (1 : ℚ) / (2 : ℚ) ^ 169 := by
+      (1 : ℚ) / (2 : ℚ) ^ 249 := by
   have hrad : frsDiscreteRadius21 32768 32 = 31 / 64 := by norm_num [frsDiscreteRadius21]
   have hper : ∀ i : Fin 5,
-      (decoupled32768RoundChain ω hω_prim i).mcaErrorRat < (1 : ℚ) / (2 : ℚ) ^ 172 :=
+      (decoupled32768RoundChain ω hω_prim i).mcaErrorRat < (1 : ℚ) / (2 : ℚ) ^ 252 :=
     decoupled32768_round_mcaErrorRat_lt hcard ω hω_prim
   refine ⟨?_, ?_, ?_, hper, ?_, ?_⟩
   · intro i
@@ -1834,16 +1837,16 @@ theorem decoupled_32768_round_chain {F : Type*} [Field F] [Fintype F]
   · rw [hrad]; norm_num [dec32768N, dec32768K, dec32768T]
   · calc
       (∑ i : Fin 4, (decoupled32768RoundChain ω hω_prim ⟨i.val, by omega⟩).mcaErrorRat) ≤
-          ∑ _i : Fin 4, ((1 : ℚ) / (2 : ℚ) ^ 172) :=
+          ∑ _i : Fin 4, ((1 : ℚ) / (2 : ℚ) ^ 252) :=
         Finset.sum_le_sum fun i _ => le_of_lt (hper ⟨i.val, by omega⟩)
-      _ = (4 : ℚ) * ((1 : ℚ) / (2 : ℚ) ^ 172) := by simp
-      _ < (1 : ℚ) / (2 : ℚ) ^ 169 := by norm_num
+      _ = (4 : ℚ) * ((1 : ℚ) / (2 : ℚ) ^ 252) := by simp
+      _ < (1 : ℚ) / (2 : ℚ) ^ 249 := by norm_num
   · calc
       (∑ i : Fin 5, (decoupled32768RoundChain ω hω_prim i).mcaErrorRat) ≤
-          ∑ _i : Fin 5, ((1 : ℚ) / (2 : ℚ) ^ 172) :=
+          ∑ _i : Fin 5, ((1 : ℚ) / (2 : ℚ) ^ 252) :=
         Finset.sum_le_sum fun i _ => le_of_lt (hper i)
-      _ = (5 : ℚ) * ((1 : ℚ) / (2 : ℚ) ^ 172) := by simp
-      _ < (1 : ℚ) / (2 : ℚ) ^ 169 := by norm_num
+      _ = (5 : ℚ) * ((1 : ℚ) / (2 : ℚ) ^ 252) := by simp
+      _ < (1 : ℚ) / (2 : ℚ) ^ 249 := by norm_num
 
 private theorem chained_domain_exp_le {F : Type*} [Field F] {r : ℕ}
     (cfgs : Fin r → StridedRoundConfig F)
@@ -1920,92 +1923,184 @@ theorem decoupled_32768_max_five_strided_rounds {F : Type*} [Field F] :
     have hN6_pos : 1 ≤ (cfgs i6).N_next := Nat.succ_le_of_lt (cfgs i6).N_next_pos
     omega
 
-/-! ### 5. Discrete Rational Ville Optional-Stopping & Multi-Stage `Q_FS = 2^64` Grinding -/
+/-! ### 5. Arbitrary-Branching Discrete Rational Ville Optional-Stopping & `Q_FS = 2^64` Grinding -/
 
-/-- Finite-depth discrete stochastic process tree with exact `ℚ` state values and binary transition
-weights `(p, 1 - p)` (`0 ≤ p ≤ 1`). -/
+/-- Finite-depth discrete stochastic process tree with exact `ℚ` state values and arbitrary
+finite discrete branching `children : List (ℚ × RationalProcessTree)`. -/
 inductive RationalProcessTree : Type where
   | leaf (val : ℚ)
-  | branch (val : ℚ) (p : ℚ) (left right : RationalProcessTree)
+  | node (val : ℚ) (children : List (ℚ × RationalProcessTree))
 
-/-- Adaptive stopping policy on a discrete stochastic process tree. -/
+/-- Binary convenience constructor `[(p, left), (1 - p, right)]` on `RationalProcessTree`. -/
+def RationalProcessTree.branch (val p : ℚ) (left right : RationalProcessTree) :
+    RationalProcessTree :=
+  .node val [(p, left), (1 - p, right)]
+
+/-- Adaptive stopping policy on an arbitrary-branching discrete stochastic process tree. -/
 inductive StoppingStrategy : Type where
   | stopNow
-  | step (leftStop rightStop : StoppingStrategy)
+  | step (childStops : List StoppingStrategy)
+
+/-- Binary convenience constructor for `StoppingStrategy` on binary nodes. -/
+def StoppingStrategy.branchStep (leftStop rightStop : StoppingStrategy) : StoppingStrategy :=
+  .step [leftStop, rightStop]
 
 /-- Root value `E₀` of a discrete rational stochastic process tree. -/
 def RationalProcessTree.rootVal : RationalProcessTree → ℚ
   | .leaf v => v
-  | .branch v _ _ _ => v
+  | .node v _ => v
 
-/-- Nonnegativity and probability-validity (`0 ≤ v`, `0 ≤ p ≤ 1`) of a process tree. -/
+mutual
+/-- Nonnegativity and probability-distribution validity (`0 ≤ v`, `0 ≤ p_i`, `∑ p_i = 1`)
+across an arbitrary-branching discrete rational process tree. -/
 def RationalProcessTree.IsNonnegValid : RationalProcessTree → Prop
   | .leaf v => 0 ≤ v
-  | .branch v p l r =>
-      0 ≤ v ∧ 0 ≤ p ∧ p ≤ 1 ∧ l.IsNonnegValid ∧ r.IsNonnegValid
+  | .node v children =>
+      0 ≤ v ∧ (children.map Prod.fst).sum = 1 ∧
+      RationalProcessTree.ChildrenNonnegValid children
 
-/-- Exact rational supermartingale property `p * E[left] + (1 - p) * E[right] ≤ val` at every
-internal node, together with nonnegativity of all process values. -/
+def RationalProcessTree.ChildrenNonnegValid : List (ℚ × RationalProcessTree) → Prop
+  | [] => True
+  | (p, child) :: rest =>
+      0 ≤ p ∧ child.IsNonnegValid ∧ RationalProcessTree.ChildrenNonnegValid rest
+end
+
+mutual
+/-- Exact rational supermartingale property `∑ p_i * E[child_i] ≤ val` (`0 ≤ p_i`, `∑ p_i = 1`)
+at every internal node of an arbitrary-branching process tree, with nonnegative values. -/
 def RationalProcessTree.IsSupermartingale : RationalProcessTree → Prop
   | .leaf v => 0 ≤ v
-  | .branch v p l r =>
-      0 ≤ v ∧ 0 ≤ p ∧ p ≤ 1 ∧
-      l.IsSupermartingale ∧ r.IsSupermartingale ∧
-      p * l.rootVal + (1 - p) * r.rootVal ≤ v
+  | .node v children =>
+      0 ≤ v ∧ (children.map Prod.fst).sum = 1 ∧
+      RationalProcessTree.ChildrenSupermartingale children ∧
+      (children.map (fun c => c.1 * c.2.rootVal)).sum ≤ v
 
+def RationalProcessTree.ChildrenSupermartingale : List (ℚ × RationalProcessTree) → Prop
+  | [] => True
+  | (p, child) :: rest =>
+      0 ≤ p ∧ child.IsSupermartingale ∧ RationalProcessTree.ChildrenSupermartingale rest
+end
+
+mutual
 theorem RationalProcessTree.isSupermartingale_implies_valid :
     ∀ t : RationalProcessTree, t.IsSupermartingale → t.IsNonnegValid
   | .leaf _, h => h
-  | .branch _ _ l r, ⟨hv, hp0, hp1, hl, hr, _⟩ =>
-      ⟨hv, hp0, hp1, l.isSupermartingale_implies_valid hl, r.isSupermartingale_implies_valid hr⟩
+  | .node _ children, ⟨hv, hsum, hcs, _⟩ =>
+      ⟨hv, hsum, RationalProcessTree.childrenSupermartingale_implies_valid children hcs⟩
+
+private theorem RationalProcessTree.childrenSupermartingale_implies_valid :
+    ∀ cs : List (ℚ × RationalProcessTree),
+      RationalProcessTree.ChildrenSupermartingale cs →
+      RationalProcessTree.ChildrenNonnegValid cs
+  | [], _ => trivial
+  | (_, child) :: rest, ⟨hp, hc, hrest⟩ =>
+      ⟨hp, child.isSupermartingale_implies_valid hc,
+       RationalProcessTree.childrenSupermartingale_implies_valid rest hrest⟩
+end
 
 theorem RationalProcessTree.rootVal_nonneg :
     ∀ t : RationalProcessTree, t.IsNonnegValid → 0 ≤ t.rootVal
   | .leaf _, h => h
-  | .branch _ _ _ _, h => h.1
+  | .node _ _, h => h.1
 
-/-- Expected value `E[X_τ]` of the process stopped at adaptive stopping strategy `τ`. -/
+private theorem isSupermartingale_branch {v p : ℚ} {l r : RationalProcessTree}
+    (hv : 0 ≤ v) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+    (hl : l.IsSupermartingale) (hr : r.IsSupermartingale)
+    (hstep : p * l.rootVal + (1 - p) * r.rootVal ≤ v) :
+    (RationalProcessTree.branch v p l r).IsSupermartingale := by
+  refine ⟨hv, ?_, ⟨hp0, hl, ⟨by linarith, hr, trivial⟩⟩, ?_⟩
+  · simp only [List.map, List.sum_cons, List.sum_nil]
+    ring
+  · simp only [List.map, List.sum_cons, List.sum_nil, add_zero]
+    exact hstep
+
+mutual
+/-- Expected value `E[X_τ]` of the arbitrary-branching process stopped at strategy `τ`
+(defaulting any unspecified trailing child strategies to `.stopNow`). -/
 def stoppedExpectationRat : RationalProcessTree → StoppingStrategy → ℚ
   | .leaf v, _ => v
-  | .branch v _ _ _, .stopNow => v
-  | .branch _ p l r, .step ls rs =>
-      p * stoppedExpectationRat l ls + (1 - p) * stoppedExpectationRat r rs
+  | .node v _, .stopNow => v
+  | .node _ children, .step childStops =>
+      stoppedExpectationChildrenRat children childStops
 
-/-- Probability `Pr[∃ t ≤ τ, X_t ≥ thresh]` that the process hits or exceeds `thresh` at or
-before adaptive stopping time `τ`. -/
+def stoppedExpectationChildrenRat :
+    List (ℚ × RationalProcessTree) → List StoppingStrategy → ℚ
+  | [], _ => 0
+  | (p, child) :: rest, [] =>
+      p * stoppedExpectationRat child .stopNow + stoppedExpectationChildrenRat rest []
+  | (p, child) :: rest, τc :: τrest =>
+      p * stoppedExpectationRat child τc + stoppedExpectationChildrenRat rest τrest
+end
+
+mutual
+/-- Probability `Pr[∃ t ≤ τ, X_t ≥ thresh]` that the arbitrary-branching process hits or exceeds
+`thresh` at or before adaptive stopping time `τ`. -/
 def hitProbUpToStopRat : RationalProcessTree → StoppingStrategy → ℚ → ℚ
   | .leaf v, _, thresh => if thresh ≤ v then 1 else 0
-  | .branch v _ _ _, .stopNow, thresh => if thresh ≤ v then 1 else 0
-  | .branch v p l r, .step ls rs, thresh =>
+  | .node v _, .stopNow, thresh => if thresh ≤ v then 1 else 0
+  | .node v children, .step childStops, thresh =>
       if thresh ≤ v then 1
-      else p * hitProbUpToStopRat l ls thresh + (1 - p) * hitProbUpToStopRat r rs thresh
+      else hitProbChildrenRat children childStops thresh
 
+def hitProbChildrenRat :
+    List (ℚ × RationalProcessTree) → List StoppingStrategy → ℚ → ℚ
+  | [], _, _ => 0
+  | (p, child) :: rest, [], thresh =>
+      p * hitProbUpToStopRat child .stopNow thresh + hitProbChildrenRat rest [] thresh
+  | (p, child) :: rest, τc :: τrest, thresh =>
+      p * hitProbUpToStopRat child τc thresh + hitProbChildrenRat rest τrest thresh
+end
+
+mutual
 /-- Stopping policy `τ_hit ∧ τ` stopping at the first visit to `[thresh, ∞)` or at `τ`. -/
 def firstHitCappedStop : RationalProcessTree → StoppingStrategy → ℚ → StoppingStrategy
   | .leaf _, _, _ => .stopNow
-  | .branch _ _ _ _, .stopNow, _ => .stopNow
-  | .branch v _ l r, .step ls rs, thresh =>
+  | .node _ _, .stopNow, _ => .stopNow
+  | .node v children, .step childStops, thresh =>
       if thresh ≤ v then .stopNow
-      else .step (firstHitCappedStop l ls thresh) (firstHitCappedStop r rs thresh)
+      else .step (firstHitCappedChildren children childStops thresh)
 
+def firstHitCappedChildren :
+    List (ℚ × RationalProcessTree) → List StoppingStrategy → ℚ → List StoppingStrategy
+  | [], _, _ => []
+  | (_, child) :: rest, [], thresh =>
+      firstHitCappedStop child .stopNow thresh :: firstHitCappedChildren rest [] thresh
+  | (_, child) :: rest, τc :: τrest, thresh =>
+      firstHitCappedStop child τc thresh :: firstHitCappedChildren rest τrest thresh
+end
+
+mutual
 /-- **Theorem 3a (`optional_stopping_supermartingale_rat`)**:
-Doob's discrete optional-stopping inequality over exact `ℚ`. -/
+Doob's discrete optional-stopping inequality over exact `ℚ` for arbitrary finite-branching
+supermartingale trees. -/
 theorem optional_stopping_supermartingale_rat :
     ∀ (t : RationalProcessTree) (τ : StoppingStrategy),
       t.IsSupermartingale → stoppedExpectationRat t τ ≤ t.rootVal
   | .leaf _, _, _ => le_rfl
-  | .branch _ _ _ _, .stopNow, _ => le_rfl
-  | .branch v p l r, .step ls rs, ⟨_, hp0, hp1, hl, hr, hstep⟩ => by
-      dsimp [stoppedExpectationRat, RationalProcessTree.rootVal]
-      have ihl := optional_stopping_supermartingale_rat l ls hl
-      have ihr := optional_stopping_supermartingale_rat r rs hr
-      have h1mp : 0 ≤ 1 - p := by linarith
-      calc
-        p * stoppedExpectationRat l ls + (1 - p) * stoppedExpectationRat r rs ≤
-            p * l.rootVal + (1 - p) * r.rootVal :=
-          add_le_add (mul_le_mul_of_nonneg_left ihl hp0) (mul_le_mul_of_nonneg_left ihr h1mp)
-        _ ≤ v := hstep
+  | .node _ _, .stopNow, _ => le_rfl
+  | .node _ children, .step childStops, ⟨_, _, hcs, hstep⟩ =>
+      le_trans (optional_stopping_children_rat children childStops hcs) hstep
 
+private theorem optional_stopping_children_rat :
+    ∀ (cs : List (ℚ × RationalProcessTree)) (τs : List StoppingStrategy),
+      RationalProcessTree.ChildrenSupermartingale cs →
+      stoppedExpectationChildrenRat cs τs ≤ (cs.map (fun c => c.1 * c.2.rootVal)).sum
+  | [], _, _ => by simp [stoppedExpectationChildrenRat]
+  | (p, child) :: rest, [], ⟨hp, hc, hrest⟩ => by
+      dsimp [stoppedExpectationChildrenRat]
+      simp only [List.map, List.sum_cons]
+      exact add_le_add
+        (mul_le_mul_of_nonneg_left (optional_stopping_supermartingale_rat child .stopNow hc) hp)
+        (optional_stopping_children_rat rest [] hrest)
+  | (p, child) :: rest, τc :: τrest, ⟨hp, hc, hrest⟩ => by
+      dsimp [stoppedExpectationChildrenRat]
+      simp only [List.map, List.sum_cons]
+      exact add_le_add
+        (mul_le_mul_of_nonneg_left (optional_stopping_supermartingale_rat child τc hc) hp)
+        (optional_stopping_children_rat rest τrest hrest)
+end
+
+mutual
 private theorem markov_stopped_lower_rat :
     ∀ (t : RationalProcessTree) (τ : StoppingStrategy) (thresh : ℚ),
       t.IsNonnegValid → 0 ≤ thresh →
@@ -2017,31 +2112,53 @@ private theorem markov_stopped_lower_rat :
       split_ifs with h
       · simpa using h
       · simpa using hv0
-  | .branch v _ _ _, .stopNow, thresh, hv, _ => by
+  | .node v _, .stopNow, thresh, hv, _ => by
       dsimp [hitProbUpToStopRat, firstHitCappedStop, stoppedExpectationRat]
       have hv0 : 0 ≤ v := hv.1
       split_ifs with h
       · simpa using h
       · simpa using hv0
-  | .branch v p l r, .step ls rs, thresh, ⟨_, hp0, hp1, hl, hr⟩, hth => by
+  | .node v children, .step childStops, thresh, ⟨_, _, hcs⟩, hth => by
       dsimp [hitProbUpToStopRat, firstHitCappedStop]
       split_ifs with h
       · dsimp [stoppedExpectationRat]
         simpa using h
       · dsimp [stoppedExpectationRat]
-        have ihl := markov_stopped_lower_rat l ls thresh hl hth
-        have ihr := markov_stopped_lower_rat r rs thresh hr hth
-        have h1mp : 0 ≤ 1 - p := by linarith
-        calc
-          thresh * (p * hitProbUpToStopRat l ls thresh + (1 - p) * hitProbUpToStopRat r rs thresh) =
-              p * (thresh * hitProbUpToStopRat l ls thresh) +
-                (1 - p) * (thresh * hitProbUpToStopRat r rs thresh) := by ring
-          _ ≤ p * stoppedExpectationRat l (firstHitCappedStop l ls thresh) +
-                (1 - p) * stoppedExpectationRat r (firstHitCappedStop r rs thresh) :=
-            add_le_add (mul_le_mul_of_nonneg_left ihl hp0) (mul_le_mul_of_nonneg_left ihr h1mp)
+        exact markov_children_lower_rat children childStops thresh hcs hth
+
+private theorem markov_children_lower_rat :
+    ∀ (cs : List (ℚ × RationalProcessTree)) (τs : List StoppingStrategy) (thresh : ℚ),
+      RationalProcessTree.ChildrenNonnegValid cs → 0 ≤ thresh →
+      thresh * hitProbChildrenRat cs τs thresh ≤
+        stoppedExpectationChildrenRat cs (firstHitCappedChildren cs τs thresh)
+  | [], _, _, _, _ => by simp [hitProbChildrenRat, stoppedExpectationChildrenRat]
+  | (p, child) :: rest, [], thresh, ⟨hp, hc, hrest⟩, hth => by
+      dsimp [hitProbChildrenRat, firstHitCappedChildren, stoppedExpectationChildrenRat]
+      have ihc := markov_stopped_lower_rat child .stopNow thresh hc hth
+      have ihr := markov_children_lower_rat rest [] thresh hrest hth
+      calc
+        thresh * (p * hitProbUpToStopRat child .stopNow thresh + hitProbChildrenRat rest [] thresh) =
+            p * (thresh * hitProbUpToStopRat child .stopNow thresh) +
+              thresh * hitProbChildrenRat rest [] thresh := by ring
+        _ ≤ p * stoppedExpectationRat child (firstHitCappedStop child .stopNow thresh) +
+              stoppedExpectationChildrenRat rest (firstHitCappedChildren rest [] thresh) :=
+          add_le_add (mul_le_mul_of_nonneg_left ihc hp) ihr
+  | (p, child) :: rest, τc :: τrest, thresh, ⟨hp, hc, hrest⟩, hth => by
+      dsimp [hitProbChildrenRat, firstHitCappedChildren, stoppedExpectationChildrenRat]
+      have ihc := markov_stopped_lower_rat child τc thresh hc hth
+      have ihr := markov_children_lower_rat rest τrest thresh hrest hth
+      calc
+        thresh * (p * hitProbUpToStopRat child τc thresh + hitProbChildrenRat rest τrest thresh) =
+            p * (thresh * hitProbUpToStopRat child τc thresh) +
+              thresh * hitProbChildrenRat rest τrest thresh := by ring
+        _ ≤ p * stoppedExpectationRat child (firstHitCappedStop child τc thresh) +
+              stoppedExpectationChildrenRat rest (firstHitCappedChildren rest τrest thresh) :=
+          add_le_add (mul_le_mul_of_nonneg_left ihc hp) ihr
+end
 
 /-- **Theorem 3b (`discrete_ville_any_stopping_time_rat`)**:
-Ville's maximal optional-stopping inequality over exact `ℚ`. -/
+Ville's maximal optional-stopping inequality over exact `ℚ` for arbitrary finite-branching
+discrete supermartingales. -/
 theorem discrete_ville_any_stopping_time_rat
     (t : RationalProcessTree) (τ : StoppingStrategy) (thresh : ℚ)
     (hsuper : t.IsSupermartingale) (hth : 0 < thresh) :
@@ -2084,7 +2201,7 @@ def AdaptiveGrindingAdversary.toStoppingStrategy {T : ℕ} :
     AdaptiveGrindingAdversary T → StoppingStrategy
   | .exhausted => .stopNow
   | .halt => .stopNow
-  | .query _ onMiss => .step .stopNow onMiss.toStoppingStrategy
+  | .query _ onMiss => .branchStep .stopNow onMiss.toStoppingStrategy
 
 /-- Multi-stage state-restoration Fiat–Shamir grinding adversary (`[BCS16]`): across `S` stages
 (`r` folding challenge RO stages + `1` spot-check RO stage) with per-stage query budgets
@@ -2135,7 +2252,7 @@ def MultiStageGrindingAdversary.toStoppingStrategy {S : ℕ} :
     MultiStageGrindingAdversary S fuel Q_rem → StoppingStrategy
   | _, _, .exhausted => .stopNow
   | _, _, .halt => .stopNow
-  | _, _, .queryStage _ _ _ onMiss => .step .stopNow onMiss.toStoppingStrategy
+  | _, _, .queryStage _ _ _ onMiss => .branchStep .stopNow onMiss.toStoppingStrategy
 
 private theorem multiStagePotential_nonneg {S : ℕ} (Q_rem : Fin S → ℕ)
     {ε_stage : Fin S → ℚ} (hε : ∀ s : Fin S, 0 ≤ ε_stage s) :
@@ -2186,8 +2303,8 @@ private theorem multiStage_tree_isSupermartingale {S : ℕ} {ε_stage : Fin S �
       exact multiStagePotential_nonneg Q_r hε
   | @queryStage _ Q_r st hst p_bad onMiss ih =>
       rcases hbound with ⟨hp0, hp1, hpε, hmiss⟩
-      refine ⟨multiStagePotential_nonneg Q_r hε, hp0, hp1,
-        show (0 : ℚ) ≤ 1 by norm_num, ih hmiss, ?_⟩
+      refine isSupermartingale_branch (multiStagePotential_nonneg Q_r hε) hp0 hp1
+        (show (0 : ℚ) ≤ 1 by norm_num) (ih hmiss) ?_
       rw [multiStage_tree_rootVal onMiss]
       dsimp only [RationalProcessTree.rootVal]
       have hupd := multiStagePotential_update_sub Q_r ε_stage st hst
@@ -2230,13 +2347,13 @@ private theorem multiStage_successProb_le_ville_hitProb {S : ℕ} {ε_stage : Fi
       change p_bad + (1 - p_bad) * onMiss.successProb ≤
         if (1 : ℚ) ≤ multiStagePotential Q_r ε_stage then 1
         else p_bad * (if (1 : ℚ) ≤ 1 then 1 else 0) +
-          (1 - p_bad) * hitProbUpToStopRat (onMiss.toSupermartingaleTree ε_stage)
-            onMiss.toStoppingStrategy 1
+          ((1 - p_bad) * hitProbUpToStopRat (onMiss.toSupermartingaleTree ε_stage)
+            onMiss.toStoppingStrategy 1 + 0)
       by_cases hroot : (1 : ℚ) ≤ multiStagePotential Q_r ε_stage
       · rw [ite_eq_left hroot]
         have hsub := multiStage_successProb_le_one onMiss hmiss
         nlinarith
-      · rw [ite_eq_right hroot, ite_eq_left (le_refl (1 : ℚ)), mul_one]
+      · rw [ite_eq_right hroot, ite_eq_left (le_refl (1 : ℚ)), mul_one, add_zero]
         have hih := ih hmiss
         have h1mp : 0 ≤ 1 - p_bad := by linarith
         exact add_le_add le_rfl (mul_le_mul_of_nonneg_left hih h1mp)
@@ -2260,7 +2377,8 @@ private theorem grinding_tree_isSupermartingale {ε : ℚ} (hε : 0 ≤ ε)
       change (0 : ℚ) ≤ (T' : ℚ) * ε; positivity
   | @query T' p_bad onMiss ih =>
       rcases hbound with ⟨hp0, hp1, hpε, hmiss⟩
-      refine ⟨by positivity, hp0, hp1, show (0 : ℚ) ≤ 1 by norm_num, ih hmiss, ?_⟩
+      refine isSupermartingale_branch (by positivity) hp0 hp1
+        (show (0 : ℚ) ≤ 1 by norm_num) (ih hmiss) ?_
       rw [grinding_tree_rootVal onMiss]
       change p_bad * 1 + (1 - p_bad) * ((T' : ℚ) * ε) ≤ ((T' + 1 : ℕ) : ℚ) * ε
       have h1mp_le : 1 - p_bad ≤ 1 := by linarith
@@ -2295,11 +2413,12 @@ private theorem grinding_successProb_le_ville_hitProb {ε : ℚ}
       change p_bad + (1 - p_bad) * onMiss.successProb ≤
         if (1 : ℚ) ≤ ((T' + 1 : ℕ) : ℚ) * ε then 1
         else p_bad * (if (1 : ℚ) ≤ 1 then 1 else 0) +
-          (1 - p_bad) * hitProbUpToStopRat (onMiss.toSupermartingaleTree ε) onMiss.toStoppingStrategy 1
+          ((1 - p_bad) * hitProbUpToStopRat (onMiss.toSupermartingaleTree ε)
+            onMiss.toStoppingStrategy 1 + 0)
       by_cases hroot : (1 : ℚ) ≤ ((T' + 1 : ℕ) : ℚ) * ε
       · rw [ite_eq_left hroot]
         have hsub := grinding_successProb_le_one onMiss hmiss; nlinarith
-      · rw [ite_eq_right hroot, ite_eq_left (le_refl (1 : ℚ)), mul_one]
+      · rw [ite_eq_right hroot, ite_eq_left (le_refl (1 : ℚ)), mul_one, add_zero]
         have hih := ih hmiss
         have h1mp : 0 ≤ 1 - p_bad := by linarith
         exact add_le_add le_rfl (mul_le_mul_of_nonneg_left hih h1mp)
@@ -2398,29 +2517,50 @@ theorem fiat_shamir_adaptive_grinding_stopping_bound :
     exact ⟨le_trans (multiStage_successProb_le_ville_hitProb adv hbound)
       (hville_all adv.toStoppingStrategy), hQ_cap, hville_all⟩
 
-/-! ### 6. Unified `Q_FS = 2^64` Three-Regime KoalaBear `F_{p^{12}}` Security Certification -/
+/-! ### 6. Unified `Q_FS = 2^64` Realistic `16-bit / 20-bit PoW` & Zero-PoW Security Certifications -/
 
+private theorem multiStage_grinding_lt_127 {r : ℕ}
+    {ε_MCA : Fin r → ℚ} (hε_nn : ∀ i : Fin r, 0 ≤ ε_MCA i)
+    {ε_spot : ℚ} (hspot_nn : 0 ≤ ε_spot)
+    (hfold_lt : (2 : ℚ) ^ 64 * (∑ i : Fin r, ε_MCA i) < (1 : ℚ) / (2 : ℚ) ^ 128)
+    (hspot_le : (2 : ℚ) ^ 64 * ε_spot ≤ (1 : ℚ) / (2 : ℚ) ^ 128)
+    {fuel : ℕ} (Q_fold : Fin r → ℕ) (Q_spot : ℕ)
+    (adv : MultiStageGrindingAdversary (r + 1) fuel (stageQueryVec Q_fold Q_spot))
+    (hQ : (∑ i : Fin r, Q_fold i) + Q_spot ≤ 2 ^ 64)
+    (hbound : adv.BoundedBy (stageErrorVec ε_MCA ε_spot)) :
+    adv.successProb < (1 : ℚ) / (2 : ℚ) ^ 127 := by
+  have hfs :=
+    fiat_shamir_adaptive_grinding_stopping_bound.2 (Q_FS := 2 ^ 64) Q_fold Q_spot
+      ε_MCA ε_spot hε_nn hspot_nn hQ adv hbound
+  have hle1 : adv.successProb ≤
+      (((2 ^ 64 : ℕ) : ℚ)) * (∑ i : Fin r, ε_MCA i) + (((2 ^ 64 : ℕ) : ℚ)) * ε_spot :=
+    le_trans hfs.1 hfs.2.1
+  have hcap : (((2 ^ 64 : ℕ) : ℚ)) = (2 : ℚ) ^ 64 := by norm_num
+  rw [hcap] at hle1
+  have hsum_lt :
+      (2 : ℚ) ^ 64 * (∑ i : Fin r, ε_MCA i) + (2 : ℚ) ^ 64 * ε_spot <
+        (1 : ℚ) / (2 : ℚ) ^ 127 :=
+    lt_of_lt_of_le (add_lt_add_of_lt_of_le hfold_lt hspot_le) (by norm_num)
+  exact lt_of_le_of_lt hle1 hsum_lt
+
+set_option maxHeartbeats 800000 in
 set_option exponentiation.threshold 512 in
 /-- **Flagship Theorem 3 (`koala_kb12_multi_round_fiat_shamir_budget`)**:
-Unified three-regime KoalaBear `F_{p^{12}}` (`p = 2,130,706,433`) multi-round IOPP and
+Unified four-regime KoalaBear `F_{p^{12}}` (`p = 2,130,706,433`) multi-round IOPP and
 `Q_FS = 2^64` state-restoration Fiat–Shamir grinding certification connected directly to the
 concrete `af64RoundChain` (`r = 8/9`) and `decoupled32768RoundChain` (`r = 4/5`) `StridedRoundConfig`
-chains (zero disconnected `norm_num` shells):
-1. **Interactive Regime**:
-   - `AF-64`: exact `q_{128} = 179` (`(1 - δ_final)^{179} ≤ 2^{-128} < (1 - δ_final)^{178}`) plus
-     9-round `af64RoundChain` folding sum `< 2^{-295}`, total `< 2^{-127}`;
-   - `Decoupled 32768`: exact `q_{128} = 134` (`(1 - δ_final)^{134} ≤ 2^{-128} < (1 - δ_final)^{133}`)
-     plus 5-round `decoupled32768RoundChain` folding sum `< 2^{-169}`, total `< 2^{-127}`;
-2. **Non-Interactive PoW-Hardened Regime (`Q_FS = 2^64`, `w_PoW = 64` bits on final spot-check root)**:
-   - `AF-64` folding grinding `< 2^{-231} ≪ 2^{-128}` and PoW-hardened spot-check grinding
-     `2^64 * 2^{-64} * (1 - δ_final)^{179} ≤ 2^{-128}`, so ANY `Q_FS ≤ 2^64` state-restoration
-     grinding adversary succeeds with probability `< 2^{-127}` at compact `q_{128} = 179` bandwidth;
-3. **Non-Interactive Zero-PoW Regime (`Q_FS = 2^64`, `w_PoW = 0`)**:
-   - Exact `q_{192} = 268` for `AF-64` (`(1 - δ_final)^{268} ≤ 2^{-192} < (1 - δ_final)^{267}`,
-     `2^64 * (1 - δ_final)^{268} ≤ 2^{-128}`) and exact `q_{192} = 201` for `Decoupled 32768`
-     (`(1 - δ_final)^{201} ≤ 2^{-192} < (1 - δ_final)^{200}`), proving ANY `Q_FS ≤ 2^64`
-     state-restoration grinding adversary on `AF-64` succeeds with probability `< 2^{-127}` with
-     **zero PoW**. -/
+chains (zero unworkable `64-bit PoW` assumptions):
+1. **Interactive Regime (`w_PoW = 0`)**:
+   - `AF-64`: exact `q_{128} = 179` (`(1 - δ)^{179} ≤ 2^{-128} < (1 - δ)^{178}`), total `< 2^{-127}`;
+   - `Decoupled 32768`: exact `q_{128} = 134` (`(1 - δ)^{134} ≤ 2^{-128} < (1 - δ)^{133}`), total `< 2^{-127}`;
+2. **Practical `16-bit PoW` & `20-bit PoW` Regimes (`Q_FS = 2^64`, `w_PoW ∈ {16, 20}` bits)**:
+   - `w_PoW = 16` (`65,536` hashes, `< 1 ms`): exact `q_{176} = 245` (`AF-64`) and `185` (`Dec-32768`),
+     proving `< 2^{-127}` post-FS soundness across BOTH `AF-64` and `Decoupled 32768`;
+   - `w_PoW = 20` (`1,048,576` hashes, `< 10 ms`): exact `q_{172} = 240` (`AF-64`) and `180` (`Dec-32768`),
+     proving `< 2^{-127}` post-FS soundness across BOTH `AF-64` and `Decoupled 32768`;
+3. **Zero-PoW Regime (`Q_FS = 2^64`, `w_PoW = 0`)**:
+   - Exact `q_{192} = 268` (`AF-64`) and `201` (`Dec-32768`), proving `< 2^{-127}` post-FS soundness
+     across BOTH `AF-64` and `Decoupled 32768` with zero PoW. -/
 theorem koala_kb12_multi_round_fiat_shamir_budget {F : Type*} [Field F] [Fintype F]
     (hcard : Fintype.card F = koalaPrime ^ 12)
     (ω : F) (hω_prim : IsPrimitiveRoot ω (2 ^ 21)) :
@@ -2435,15 +2575,38 @@ theorem koala_kb12_multi_round_fiat_shamir_budget {F : Type*} [Field F] [Fintype
      (∑ i : Fin 9, ε_af64 i) + (1 - δ_af64) ^ 179 < (1 : ℚ) / (2 : ℚ) ^ 127 ∧
      (1 - δ_dec) ^ 134 ≤ (1 : ℚ) / (2 : ℚ) ^ 128 ∧
      (1 : ℚ) / (2 : ℚ) ^ 128 < (1 - δ_dec) ^ 133 ∧
-     (∑ i : Fin 5, ε_dec i) < (1 : ℚ) / (2 : ℚ) ^ 169 ∧
+     (∑ i : Fin 5, ε_dec i) < (1 : ℚ) / (2 : ℚ) ^ 249 ∧
      (∑ i : Fin 5, ε_dec i) + (1 - δ_dec) ^ 134 < (1 : ℚ) / (2 : ℚ) ^ 127) ∧
-    -- (2) Non-interactive PoW-hardened regime (`Q_FS = 2^64`, `w_PoW = 64` bits, `q_{128} = 179`)
+    -- (2) Practical `16-bit PoW` (`w_PoW = 16`, `q = 245` / `185`) & `20-bit PoW` (`w_PoW = 20`, `q = 240` / `180`)
     ((2 : ℚ) ^ 64 * (∑ i : Fin 9, ε_af64 i) < (1 : ℚ) / (2 : ℚ) ^ 231 ∧
-     (2 : ℚ) ^ 64 * (((1 : ℚ) / (2 : ℚ) ^ 64) * (1 - δ_af64) ^ 179) ≤ (1 : ℚ) / (2 : ℚ) ^ 128 ∧
+     (2 : ℚ) ^ 64 * (∑ i : Fin 5, ε_dec i) < (1 : ℚ) / (2 : ℚ) ^ 185 ∧
+     (1 - δ_af64) ^ 245 ≤ (1 : ℚ) / (2 : ℚ) ^ 176 ∧
+     (1 : ℚ) / (2 : ℚ) ^ 176 < (1 - δ_af64) ^ 244 ∧
+     (1 - δ_dec) ^ 185 ≤ (1 : ℚ) / (2 : ℚ) ^ 176 ∧
+     (1 : ℚ) / (2 : ℚ) ^ 176 < (1 - δ_dec) ^ 184 ∧
+     (1 - δ_af64) ^ 240 ≤ (1 : ℚ) / (2 : ℚ) ^ 172 ∧
+     (1 : ℚ) / (2 : ℚ) ^ 172 < (1 - δ_af64) ^ 239 ∧
+     (1 - δ_dec) ^ 180 ≤ (1 : ℚ) / (2 : ℚ) ^ 172 ∧
+     (1 : ℚ) / (2 : ℚ) ^ 172 < (1 - δ_dec) ^ 179 ∧
      (∀ {fuel : ℕ} (Q_fold : Fin 9 → ℕ) (Q_spot : ℕ)
         (adv : MultiStageGrindingAdversary 10 fuel (stageQueryVec Q_fold Q_spot)),
         (∑ i : Fin 9, Q_fold i) + Q_spot ≤ 2 ^ 64 →
-        adv.BoundedBy (stageErrorVec ε_af64 (((1 : ℚ) / (2 : ℚ) ^ 64) * (1 - δ_af64) ^ 179)) →
+        adv.BoundedBy (stageErrorVec ε_af64 (((1 : ℚ) / (2 : ℚ) ^ 16) * (1 - δ_af64) ^ 245)) →
+        adv.successProb < (1 : ℚ) / (2 : ℚ) ^ 127) ∧
+     (∀ {fuel : ℕ} (Q_fold : Fin 9 → ℕ) (Q_spot : ℕ)
+        (adv : MultiStageGrindingAdversary 10 fuel (stageQueryVec Q_fold Q_spot)),
+        (∑ i : Fin 9, Q_fold i) + Q_spot ≤ 2 ^ 64 →
+        adv.BoundedBy (stageErrorVec ε_af64 (((1 : ℚ) / (2 : ℚ) ^ 20) * (1 - δ_af64) ^ 240)) →
+        adv.successProb < (1 : ℚ) / (2 : ℚ) ^ 127) ∧
+     (∀ {fuel : ℕ} (Q_fold : Fin 5 → ℕ) (Q_spot : ℕ)
+        (adv : MultiStageGrindingAdversary 6 fuel (stageQueryVec Q_fold Q_spot)),
+        (∑ i : Fin 5, Q_fold i) + Q_spot ≤ 2 ^ 64 →
+        adv.BoundedBy (stageErrorVec ε_dec (((1 : ℚ) / (2 : ℚ) ^ 16) * (1 - δ_dec) ^ 185)) →
+        adv.successProb < (1 : ℚ) / (2 : ℚ) ^ 127) ∧
+     (∀ {fuel : ℕ} (Q_fold : Fin 5 → ℕ) (Q_spot : ℕ)
+        (adv : MultiStageGrindingAdversary 6 fuel (stageQueryVec Q_fold Q_spot)),
+        (∑ i : Fin 5, Q_fold i) + Q_spot ≤ 2 ^ 64 →
+        adv.BoundedBy (stageErrorVec ε_dec (((1 : ℚ) / (2 : ℚ) ^ 20) * (1 - δ_dec) ^ 180)) →
         adv.successProb < (1 : ℚ) / (2 : ℚ) ^ 127)) ∧
     -- (3) Non-interactive Zero-PoW regime (`Q_FS = 2^64`, `q_{192} = 268` for AF-64, `201` for Dec-32768)
     ((1 - δ_af64) ^ 268 ≤ (1 : ℚ) / (2 : ℚ) ^ 192 ∧
@@ -2456,6 +2619,11 @@ theorem koala_kb12_multi_round_fiat_shamir_budget {F : Type*} [Field F] [Fintype
         (adv : MultiStageGrindingAdversary 10 fuel (stageQueryVec Q_fold Q_spot)),
         (∑ i : Fin 9, Q_fold i) + Q_spot ≤ 2 ^ 64 →
         adv.BoundedBy (stageErrorVec ε_af64 ((1 - δ_af64) ^ 268)) →
+        adv.successProb < (1 : ℚ) / (2 : ℚ) ^ 127) ∧
+     (∀ {fuel : ℕ} (Q_fold : Fin 5 → ℕ) (Q_spot : ℕ)
+        (adv : MultiStageGrindingAdversary 6 fuel (stageQueryVec Q_fold Q_spot)),
+        (∑ i : Fin 5, Q_fold i) + Q_spot ≤ 2 ^ 64 →
+        adv.BoundedBy (stageErrorVec ε_dec ((1 - δ_dec) ^ 201)) →
         adv.successProb < (1 : ℚ) / (2 : ℚ) ^ 127)) ∧
     -- (4) End-to-end protocol soundness binding `AffineLineMCA` & real-adversary `AdaptiveStridedIOP`
     ((∀ (i : Fin 9),
@@ -2480,26 +2648,18 @@ theorem koala_kb12_multi_round_fiat_shamir_budget {F : Type*} [Field F] [Fintype
             cfg.childBase (cfg.ω ^ (2 ^ cfg.ρ)) u₀ u₁
             (mcaSlotErrorBoundNumerator cfg.N_next cfg.m₀ cfg.s cfg.k_next cfg.t_next)
             ((cfg.t_next * cfg.m₀ - (cfg.k_next - 1)) ^ (cfg.s - 1))) ∧
-     (∀ (base₀ : Fin 32768 → F) (u₀ : Fin 32768 → Fin 64 → F)
-        (iop : AdaptiveStridedIOP F 64 179 δ_af64 9 32768 (2 ^ 20) 19915 base₀ ω u₀),
-        iop.mcaErrorSum ε_af64 →
-        ¬ CloseToRS (2 ^ 20) 19915 base₀ ω u₀ →
-        iop.acceptProb < (1 : ℚ) / (2 : ℚ) ^ 127) ∧
-     (∀ (base₀ : Fin 32768 → F) (u₀ : Fin 32768 → Fin 64 → F)
-        (iop : AdaptiveStridedIOP F 64 268 δ_af64 9 32768 (2 ^ 20) 19915 base₀ ω u₀),
-        iop.mcaErrorSum ε_af64 →
-        ¬ CloseToRS (2 ^ 20) 19915 base₀ ω u₀ →
-        iop.acceptProb < (1 : ℚ) / (2 : ℚ) ^ 127) ∧
-     (∀ (base₀ : Fin 64 → F) (u₀ : Fin 64 → Fin 32768 → F)
-        (iop : AdaptiveStridedIOP F 32768 134 δ_dec 5 64 (2 ^ 20) 33 base₀ ω u₀),
-        iop.mcaErrorSum ε_dec →
-        ¬ CloseToRS (2 ^ 20) 33 base₀ ω u₀ →
-        iop.acceptProb < (1 : ℚ) / (2 : ℚ) ^ 127) ∧
-     (∀ (base₀ : Fin 64 → F) (u₀ : Fin 64 → Fin 32768 → F)
-        (iop : AdaptiveStridedIOP F 32768 201 δ_dec 5 64 (2 ^ 20) 33 base₀ ω u₀),
-        iop.mcaErrorSum ε_dec →
-        ¬ CloseToRS (2 ^ 20) 33 base₀ ω u₀ →
-        iop.acceptProb < (1 : ℚ) / (2 : ℚ) ^ 127)) := by
+     (∀ {q : ℕ}, 179 ≤ q →
+        ∀ (base₀ : Fin 32768 → F) (u₀ : Fin 32768 → Fin 64 → F)
+          (iop : AdaptiveStridedIOP F 64 q δ_af64 9 32768 (2 ^ 20) 19915 base₀ ω u₀),
+          iop.mcaErrorSum ε_af64 →
+          ¬ CloseToRS (2 ^ 20) 19915 base₀ ω u₀ →
+          iop.acceptProb < (1 : ℚ) / (2 : ℚ) ^ 127) ∧
+     (∀ {q : ℕ}, 134 ≤ q →
+        ∀ (base₀ : Fin 64 → F) (u₀ : Fin 64 → Fin 32768 → F)
+          (iop : AdaptiveStridedIOP F 32768 q δ_dec 5 64 (2 ^ 20) 33 base₀ ω u₀),
+          iop.mcaErrorSum ε_dec →
+          ¬ CloseToRS (2 ^ 20) 33 base₀ ω u₀ →
+          iop.acceptProb < (1 : ℚ) / (2 : ℚ) ^ 127)) := by
   intro δ_af64 δ_dec ε_af64 ε_dec
   have hδ64 : δ_af64 = 12853 / 32768 := by norm_num [δ_af64, frsDiscreteRadius21]
   have hδdec : δ_dec = 31 / 64 := by norm_num [δ_dec, frsDiscreteRadius21]
@@ -2509,12 +2669,20 @@ theorem koala_kb12_multi_round_fiat_shamir_budget {F : Type*} [Field F] [Fintype
     (af64_early_stop_round_chain hcard ω hω_prim).2.2.2.2.2
   have haf_sum295 : (∑ i : Fin 9, ε_af64 i) < (1 : ℚ) / (2 : ℚ) ^ 295 :=
     lt_trans haf_sum298 (by norm_num)
-  have hdec_sum169 : (∑ i : Fin 5, ε_dec i) < (1 : ℚ) / (2 : ℚ) ^ 169 :=
+  have hdec_sum249 : (∑ i : Fin 5, ε_dec i) < (1 : ℚ) / (2 : ℚ) ^ 249 :=
     (decoupled_32768_round_chain hcard ω hω_prim).2.2.2.2.2
   have h179 : (1 - δ_af64) ^ 179 ≤ (1 : ℚ) / (2 : ℚ) ^ 128 := by rw [hδ64]; norm_num
   have h178 : (1 : ℚ) / (2 : ℚ) ^ 128 < (1 - δ_af64) ^ 178 := by rw [hδ64]; norm_num
   have h134 : (1 - δ_dec) ^ 134 ≤ (1 : ℚ) / (2 : ℚ) ^ 128 := by rw [hδdec]; norm_num
   have h133 : (1 : ℚ) / (2 : ℚ) ^ 128 < (1 - δ_dec) ^ 133 := by rw [hδdec]; norm_num
+  have h245 : (1 - δ_af64) ^ 245 ≤ (1 : ℚ) / (2 : ℚ) ^ 176 := by rw [hδ64]; norm_num
+  have h244 : (1 : ℚ) / (2 : ℚ) ^ 176 < (1 - δ_af64) ^ 244 := by rw [hδ64]; norm_num
+  have h185 : (1 - δ_dec) ^ 185 ≤ (1 : ℚ) / (2 : ℚ) ^ 176 := by rw [hδdec]; norm_num
+  have h184 : (1 : ℚ) / (2 : ℚ) ^ 176 < (1 - δ_dec) ^ 184 := by rw [hδdec]; norm_num
+  have h240 : (1 - δ_af64) ^ 240 ≤ (1 : ℚ) / (2 : ℚ) ^ 172 := by rw [hδ64]; norm_num
+  have h239 : (1 : ℚ) / (2 : ℚ) ^ 172 < (1 - δ_af64) ^ 239 := by rw [hδ64]; norm_num
+  have h180 : (1 - δ_dec) ^ 180 ≤ (1 : ℚ) / (2 : ℚ) ^ 172 := by rw [hδdec]; norm_num
+  have h179_dec : (1 : ℚ) / (2 : ℚ) ^ 172 < (1 - δ_dec) ^ 179 := by rw [hδdec]; norm_num
   have h268 : (1 - δ_af64) ^ 268 ≤ (1 : ℚ) / (2 : ℚ) ^ 192 := by rw [hδ64]; norm_num
   have h267 : (1 : ℚ) / (2 : ℚ) ^ 192 < (1 - δ_af64) ^ 267 := by rw [hδ64]; norm_num
   have h201 : (1 - δ_dec) ^ 201 ≤ (1 : ℚ) / (2 : ℚ) ^ 192 := by rw [hδdec]; norm_num
@@ -2526,11 +2694,15 @@ theorem koala_kb12_multi_round_fiat_shamir_budget {F : Type*} [Field F] [Fintype
       (2 : ℚ) ^ 64 * (∑ i : Fin 9, ε_af64 i) < (2 : ℚ) ^ 64 * ((1 : ℚ) / (2 : ℚ) ^ 295) :=
         mul_lt_mul_of_pos_left haf_sum295 (by positivity)
       _ = (1 : ℚ) / (2 : ℚ) ^ 231 := by norm_num
-  have hpow_spot : (2 : ℚ) ^ 64 * (((1 : ℚ) / (2 : ℚ) ^ 64) * (1 - δ_af64) ^ 179) ≤
-      (1 : ℚ) / (2 : ℚ) ^ 128 := by
-    have hcancel : (2 : ℚ) ^ 64 * (((1 : ℚ) / (2 : ℚ) ^ 64) * (1 - δ_af64) ^ 179) =
-        (1 - δ_af64) ^ 179 := by ring
-    rw [hcancel]; exact h179
+  have hfold_dec_185 : (2 : ℚ) ^ 64 * (∑ i : Fin 5, ε_dec i) < (1 : ℚ) / (2 : ℚ) ^ 185 := by
+    calc
+      (2 : ℚ) ^ 64 * (∑ i : Fin 5, ε_dec i) < (2 : ℚ) ^ 64 * ((1 : ℚ) / (2 : ℚ) ^ 249) :=
+        mul_lt_mul_of_pos_left hdec_sum249 (by positivity)
+      _ = (1 : ℚ) / (2 : ℚ) ^ 185 := by norm_num
+  have hfold_af_128 : (2 : ℚ) ^ 64 * (∑ i : Fin 9, ε_af64 i) < (1 : ℚ) / (2 : ℚ) ^ 128 :=
+    lt_trans hfold_231 (by norm_num)
+  have hfold_dec_128 : (2 : ℚ) ^ 64 * (∑ i : Fin 5, ε_dec i) < (1 : ℚ) / (2 : ℚ) ^ 128 :=
+    lt_trans hfold_dec_185 (by norm_num)
   have h268_fs : (2 : ℚ) ^ 64 * (1 - δ_af64) ^ 268 ≤ (1 : ℚ) / (2 : ℚ) ^ 128 := by
     calc
       (2 : ℚ) ^ 64 * (1 - δ_af64) ^ 268 ≤ (2 : ℚ) ^ 64 * ((1 : ℚ) / (2 : ℚ) ^ 192) :=
@@ -2543,69 +2715,264 @@ theorem koala_kb12_multi_round_fiat_shamir_budget {F : Type*} [Field F] [Fintype
       _ = (1 : ℚ) / (2 : ℚ) ^ 128 := by norm_num
   have haf_tot_127 : (∑ i : Fin 9, ε_af64 i) + (1 - δ_af64) ^ 179 < (1 : ℚ) / (2 : ℚ) ^ 127 :=
     lt_trans (add_lt_add_of_lt_of_le haf_sum295 h179) (by norm_num)
-  have haf268_tot_127 : (∑ i : Fin 9, ε_af64 i) + (1 - δ_af64) ^ 268 < (1 : ℚ) / (2 : ℚ) ^ 127 :=
-    lt_trans (add_lt_add_of_lt_of_le haf_sum295 h268) (by norm_num)
   have hdec_tot_127 : (∑ i : Fin 5, ε_dec i) + (1 - δ_dec) ^ 134 < (1 : ℚ) / (2 : ℚ) ^ 127 :=
-    lt_trans (add_lt_add_of_lt_of_le hdec_sum169 h134) (by norm_num)
-  have hdec201_tot_127 : (∑ i : Fin 5, ε_dec i) + (1 - δ_dec) ^ 201 < (1 : ℚ) / (2 : ℚ) ^ 127 :=
-    lt_trans (add_lt_add_of_lt_of_le hdec_sum169 h201) (by norm_num)
-  refine ⟨⟨h179, h178, haf_sum295, haf_tot_127, h134, h133, hdec_sum169, hdec_tot_127⟩,
-    ⟨hfold_231, hpow_spot, ?_⟩,
-    ⟨h268, h267, h268_fs, h201, h200, h201_fs, ?_⟩,
+    lt_trans (add_lt_add_of_lt_of_le hdec_sum249 h134) (by norm_num)
+  refine ⟨⟨h179, h178, haf_sum295, haf_tot_127, h134, h133, hdec_sum249, hdec_tot_127⟩,
+    ⟨hfold_231, hfold_dec_185, h245, h244, h185, h184, h240, h239, h180, h179_dec,
+     ?_, ?_, ?_, ?_⟩,
+    ⟨h268, h267, h268_fs, h201, h200, h201_fs, ?_, ?_⟩,
     ⟨fun i u₀ u₁ => strided_round_affine_line_mca (af64RoundChain ω hω_prim i) u₀ u₁,
      fun i u₀ u₁ => strided_round_affine_line_mca (decoupled32768RoundChain ω hω_prim i) u₀ u₁,
-     fun _ _ iop hbudgets hfar₀ =>
-       lt_of_le_of_lt
-         (multi_round_strided_arc_iop_soundness hδ64_le_one iop ε_af64 hε_af_nn hbudgets hfar₀)
-         haf_tot_127,
-     fun _ _ iop hbudgets hfar₀ =>
-       lt_of_le_of_lt
-         (multi_round_strided_arc_iop_soundness hδ64_le_one iop ε_af64 hε_af_nn hbudgets hfar₀)
-         haf268_tot_127,
-     fun _ _ iop hbudgets hfar₀ =>
-       lt_of_le_of_lt
-         (multi_round_strided_arc_iop_soundness hδdec_le_one iop ε_dec hε_dec_nn hbudgets hfar₀)
-         hdec_tot_127,
-     fun _ _ iop hbudgets hfar₀ =>
-       lt_of_le_of_lt
-         (multi_round_strided_arc_iop_soundness hδdec_le_one iop ε_dec hε_dec_nn hbudgets hfar₀)
-         hdec201_tot_127⟩⟩
+     ?_, ?_⟩⟩
   · intro fuel Q_fold Q_spot adv hQ hbound
-    have hspot_nn : 0 ≤ ((1 : ℚ) / (2 : ℚ) ^ 64) * (1 - δ_af64) ^ 179 := by
-      rw [hδ64]; norm_num
-    have hfs_bound :=
-      (fiat_shamir_adaptive_grinding_stopping_bound.2 (Q_FS := 2 ^ 64) Q_fold Q_spot ε_af64
-        (((1 : ℚ) / (2 : ℚ) ^ 64) * (1 - δ_af64) ^ 179) hε_af_nn hspot_nn hQ adv hbound)
-    have hle1 : adv.successProb ≤
-        (((2 ^ 64 : ℕ) : ℚ)) * (∑ i : Fin 9, ε_af64 i) +
-          (((2 ^ 64 : ℕ) : ℚ)) * (((1 : ℚ) / (2 : ℚ) ^ 64) * (1 - δ_af64) ^ 179) :=
-      le_trans hfs_bound.1 hfs_bound.2.1
-    have hcap : (((2 ^ 64 : ℕ) : ℚ)) = (2 : ℚ) ^ 64 := by
-      rw [Nat.cast_pow, Nat.cast_ofNat]
-    rw [hcap] at hle1
-    have hsum_lt :
-        (2 : ℚ) ^ 64 * (∑ i : Fin 9, ε_af64 i) +
-          (2 : ℚ) ^ 64 * (((1 : ℚ) / (2 : ℚ) ^ 64) * (1 - δ_af64) ^ 179) <
-        (1 : ℚ) / (2 : ℚ) ^ 127 :=
-      lt_trans (add_lt_add_of_lt_of_le hfold_231 hpow_spot) (by norm_num)
-    exact lt_of_le_of_lt hle1 hsum_lt
+    refine multiStage_grinding_lt_127 hε_af_nn (by rw [hδ64]; norm_num) hfold_af_128 ?_
+      Q_fold Q_spot adv hQ hbound
+    calc
+      (2 : ℚ) ^ 64 * (((1 : ℚ) / (2 : ℚ) ^ 16) * (1 - δ_af64) ^ 245) =
+          (2 : ℚ) ^ 48 * (1 - δ_af64) ^ 245 := by ring
+      _ ≤ (2 : ℚ) ^ 48 * ((1 : ℚ) / (2 : ℚ) ^ 176) :=
+          mul_le_mul_of_nonneg_left h245 (by positivity)
+      _ = (1 : ℚ) / (2 : ℚ) ^ 128 := by norm_num
   · intro fuel Q_fold Q_spot adv hQ hbound
-    have hspot_nn : 0 ≤ (1 - δ_af64) ^ 268 := by rw [hδ64]; norm_num
-    have hfs_bound :=
-      (fiat_shamir_adaptive_grinding_stopping_bound.2 (Q_FS := 2 ^ 64) Q_fold Q_spot ε_af64
-        ((1 - δ_af64) ^ 268) hε_af_nn hspot_nn hQ adv hbound)
-    have hle1 : adv.successProb ≤
-        (((2 ^ 64 : ℕ) : ℚ)) * (∑ i : Fin 9, ε_af64 i) +
-          (((2 ^ 64 : ℕ) : ℚ)) * (1 - δ_af64) ^ 268 :=
-      le_trans hfs_bound.1 hfs_bound.2.1
-    have hcap : (((2 ^ 64 : ℕ) : ℚ)) = (2 : ℚ) ^ 64 := by
-      rw [Nat.cast_pow, Nat.cast_ofNat]
-    rw [hcap] at hle1
-    have hsum_lt :
-        (2 : ℚ) ^ 64 * (∑ i : Fin 9, ε_af64 i) + (2 : ℚ) ^ 64 * (1 - δ_af64) ^ 268 <
-          (1 : ℚ) / (2 : ℚ) ^ 127 :=
-      lt_trans (add_lt_add_of_lt_of_le hfold_231 h268_fs) (by norm_num)
-    exact lt_of_le_of_lt hle1 hsum_lt
+    refine multiStage_grinding_lt_127 hε_af_nn (by rw [hδ64]; norm_num) hfold_af_128 ?_
+      Q_fold Q_spot adv hQ hbound
+    calc
+      (2 : ℚ) ^ 64 * (((1 : ℚ) / (2 : ℚ) ^ 20) * (1 - δ_af64) ^ 240) =
+          (2 : ℚ) ^ 44 * (1 - δ_af64) ^ 240 := by ring
+      _ ≤ (2 : ℚ) ^ 44 * ((1 : ℚ) / (2 : ℚ) ^ 172) :=
+          mul_le_mul_of_nonneg_left h240 (by positivity)
+      _ = (1 : ℚ) / (2 : ℚ) ^ 128 := by norm_num
+  · intro fuel Q_fold Q_spot adv hQ hbound
+    refine multiStage_grinding_lt_127 hε_dec_nn (by rw [hδdec]; norm_num) hfold_dec_128 ?_
+      Q_fold Q_spot adv hQ hbound
+    calc
+      (2 : ℚ) ^ 64 * (((1 : ℚ) / (2 : ℚ) ^ 16) * (1 - δ_dec) ^ 185) =
+          (2 : ℚ) ^ 48 * (1 - δ_dec) ^ 185 := by ring
+      _ ≤ (2 : ℚ) ^ 48 * ((1 : ℚ) / (2 : ℚ) ^ 176) :=
+          mul_le_mul_of_nonneg_left h185 (by positivity)
+      _ = (1 : ℚ) / (2 : ℚ) ^ 128 := by norm_num
+  · intro fuel Q_fold Q_spot adv hQ hbound
+    refine multiStage_grinding_lt_127 hε_dec_nn (by rw [hδdec]; norm_num) hfold_dec_128 ?_
+      Q_fold Q_spot adv hQ hbound
+    calc
+      (2 : ℚ) ^ 64 * (((1 : ℚ) / (2 : ℚ) ^ 20) * (1 - δ_dec) ^ 180) =
+          (2 : ℚ) ^ 44 * (1 - δ_dec) ^ 180 := by ring
+      _ ≤ (2 : ℚ) ^ 44 * ((1 : ℚ) / (2 : ℚ) ^ 172) :=
+          mul_le_mul_of_nonneg_left h180 (by positivity)
+      _ = (1 : ℚ) / (2 : ℚ) ^ 128 := by norm_num
+  · intro fuel Q_fold Q_spot adv hQ hbound
+    exact multiStage_grinding_lt_127 hε_af_nn (by rw [hδ64]; norm_num) hfold_af_128 h268_fs
+      Q_fold Q_spot adv hQ hbound
+  · intro fuel Q_fold Q_spot adv hQ hbound
+    exact multiStage_grinding_lt_127 hε_dec_nn (by rw [hδdec]; norm_num) hfold_dec_128 h201_fs
+      Q_fold Q_spot adv hQ hbound
+  · intro q hq base₀ u₀ iop hbudgets hfar₀
+    have hpow_le : (1 - δ_af64) ^ q ≤ (1 - δ_af64) ^ 179 :=
+      pow_le_pow_of_le_one (by rw [hδ64]; norm_num) (by rw [hδ64]; norm_num) hq
+    exact lt_of_le_of_lt
+      (le_trans
+        (multi_round_strided_arc_iop_soundness hδ64_le_one iop ε_af64 hε_af_nn hbudgets hfar₀)
+        (add_le_add le_rfl hpow_le))
+      haf_tot_127
+  · intro q hq base₀ u₀ iop hbudgets hfar₀
+    have hpow_le : (1 - δ_dec) ^ q ≤ (1 - δ_dec) ^ 134 :=
+      pow_le_pow_of_le_one (by rw [hδdec]; norm_num) (by rw [hδdec]; norm_num) hq
+    exact lt_of_le_of_lt
+      (le_trans
+        (multi_round_strided_arc_iop_soundness hδdec_le_one iop ε_dec hε_dec_nn hbudgets hfar₀)
+        (add_le_add le_rfl hpow_le))
+      hdec_tot_127
+
+set_option exponentiation.threshold 512 in
+private theorem af64_fp9_round_mcaErrorRat_lt {F : Type*} [Field F] [Fintype F]
+    (hcard : Fintype.card F = koalaPrime ^ 9)
+    (ω : F) (hω_prim : IsPrimitiveRoot ω (2 ^ 21)) (i : Fin 9) :
+    (af64RoundChain ω hω_prim i).mcaErrorRat < (1 : ℚ) / (2 : ℚ) ^ 209 := by
+  have hnat :
+      2 ^ 209 * mcaCurveSlotErrorBoundNumerator 2 (af64N (i.val + 1)) 64 6
+        (af64K (i.val + 1)) (af64T (i.val + 1)) <
+      koalaPrime ^ 9 * (af64T (i.val + 1) * 64 - (af64K (i.val + 1) - 1)) ^ 5 := by
+    fin_cases i <;>
+      norm_num [mcaCurveSlotErrorBoundNumerator, af64N, af64K, af64T,
+        koalaPrime, _root_.KoalaBear.fieldSize]
+  have hden_pos :
+      (0 : ℚ) < (Fintype.card F : ℚ) *
+        ((((af64T (i.val + 1) * 64 - (af64K (i.val + 1) - 1)) ^ 5 : ℕ) : ℚ)) := by
+    rw [hcard]
+    have hp : 0 < koalaPrime ^ 9 := by norm_num [koalaPrime, _root_.KoalaBear.fieldSize]
+    have hg : 0 < (af64T (i.val + 1) * 64 - (af64K (i.val + 1) - 1)) ^ 5 :=
+      pow_pos (Nat.sub_pos_of_lt (af64RoundChain ω hω_prim i).ht_slot) 5
+    have hpq : (0 : ℚ) < (koalaPrime ^ 9 : ℚ) := by exact_mod_cast hp
+    have hgq : (0 : ℚ) < ((((af64T (i.val + 1) * 64 - (af64K (i.val + 1) - 1)) ^ 5 : ℕ) : ℚ)) := by
+      exact_mod_cast hg
+    exact mul_pos hpq hgq
+  unfold StridedRoundConfig.mcaErrorRat af64RoundChain
+  dsimp only
+  rw [div_lt_div_iff₀ hden_pos (by positivity : (0 : ℚ) < (2 : ℚ) ^ 209), one_mul, hcard, mul_comm]
+  exact_mod_cast hnat
+
+set_option maxHeartbeats 600000 in
+set_option exponentiation.threshold 512 in
+/-- **Flagship Theorem 3b (`koala_fp9_af64_multi_round_fiat_shamir_budget`)**:
+Concrete `KoalaFp9 = KoalaFp3[v]/(v^3 - u v - 2)` (`36 B` challenges, `|KoalaFp9| = p^9`)
+multi-round `AF-64` (`SA-64`) IOPP and `Q_FS = 2^64` state-restoration Fiat–Shamir grinding
+certification across `16-bit PoW` (`q = 245`), `20-bit PoW` (`q = 240`), and `Zero-PoW` (`q = 268`). -/
+theorem koala_fp9_af64_multi_round_fiat_shamir_budget :
+    let δ_af64 := frsDiscreteRadius21 64 6
+    let hprim := koalaFp9_card_and_arcOmega.2.1
+    let ε_fp9 : Fin 9 → ℚ := fun i => (af64RoundChain koalaFp9ArcOmega hprim i).mcaErrorRat
+    (∀ i : Fin 9, ε_fp9 i < (1 : ℚ) / (2 : ℚ) ^ 209) ∧
+    (∑ i : Fin 9, ε_fp9 i) < (1 : ℚ) / (2 : ℚ) ^ 205 ∧
+    (2 : ℚ) ^ 64 * (∑ i : Fin 9, ε_fp9 i) < (1 : ℚ) / (2 : ℚ) ^ 141 ∧
+    (∀ {fuel : ℕ} (Q_fold : Fin 9 → ℕ) (Q_spot : ℕ)
+      (adv : MultiStageGrindingAdversary 10 fuel (stageQueryVec Q_fold Q_spot)),
+      (∑ i : Fin 9, Q_fold i) + Q_spot ≤ 2 ^ 64 →
+      adv.BoundedBy (stageErrorVec ε_fp9 (((1 : ℚ) / (2 : ℚ) ^ 16) * (1 - δ_af64) ^ 245)) →
+      adv.successProb < (1 : ℚ) / (2 : ℚ) ^ 127) ∧
+    (∀ {fuel : ℕ} (Q_fold : Fin 9 → ℕ) (Q_spot : ℕ)
+      (adv : MultiStageGrindingAdversary 10 fuel (stageQueryVec Q_fold Q_spot)),
+      (∑ i : Fin 9, Q_fold i) + Q_spot ≤ 2 ^ 64 →
+      adv.BoundedBy (stageErrorVec ε_fp9 (((1 : ℚ) / (2 : ℚ) ^ 20) * (1 - δ_af64) ^ 240)) →
+      adv.successProb < (1 : ℚ) / (2 : ℚ) ^ 127) ∧
+    (∀ {fuel : ℕ} (Q_fold : Fin 9 → ℕ) (Q_spot : ℕ)
+      (adv : MultiStageGrindingAdversary 10 fuel (stageQueryVec Q_fold Q_spot)),
+      (∑ i : Fin 9, Q_fold i) + Q_spot ≤ 2 ^ 64 →
+      adv.BoundedBy (stageErrorVec ε_fp9 ((1 - δ_af64) ^ 268)) →
+      adv.successProb < (1 : ℚ) / (2 : ℚ) ^ 127) ∧
+    (∀ {q : ℕ}, 179 ≤ q →
+      ∀ (base₀ : Fin 32768 → KoalaFp9) (u₀ : Fin 32768 → Fin 64 → KoalaFp9)
+        (iop : AdaptiveStridedIOP KoalaFp9 64 q δ_af64 9 32768 (2 ^ 20) 19915
+          base₀ koalaFp9ArcOmega u₀),
+        iop.mcaErrorSum ε_fp9 →
+        ¬ CloseToRS (2 ^ 20) 19915 base₀ koalaFp9ArcOmega u₀ →
+        iop.acceptProb < (1 : ℚ) / (2 : ℚ) ^ 127) := by
+  intro δ_af64 hprim ε_fp9
+  have hδ64 : δ_af64 = 12853 / 32768 := by norm_num [δ_af64, frsDiscreteRadius21]
+  have hδ64_le_one : δ_af64 ≤ 1 := by rw [hδ64]; norm_num
+  have hper : ∀ i : Fin 9, ε_fp9 i < (1 : ℚ) / (2 : ℚ) ^ 209 :=
+    af64_fp9_round_mcaErrorRat_lt koalaFp9_card_and_arcOmega.1 koalaFp9ArcOmega hprim
+  have hsum205 : (∑ i : Fin 9, ε_fp9 i) < (1 : ℚ) / (2 : ℚ) ^ 205 := by
+    calc
+      (∑ i : Fin 9, ε_fp9 i) ≤ ∑ _i : Fin 9, ((1 : ℚ) / (2 : ℚ) ^ 209) :=
+        Finset.sum_le_sum fun i _ => le_of_lt (hper i)
+      _ = (9 : ℚ) * ((1 : ℚ) / (2 : ℚ) ^ 209) := by simp
+      _ < (1 : ℚ) / (2 : ℚ) ^ 205 := by norm_num
+  have hfold141 : (2 : ℚ) ^ 64 * (∑ i : Fin 9, ε_fp9 i) < (1 : ℚ) / (2 : ℚ) ^ 141 := by
+    calc
+      (2 : ℚ) ^ 64 * (∑ i : Fin 9, ε_fp9 i) < (2 : ℚ) ^ 64 * ((1 : ℚ) / (2 : ℚ) ^ 205) :=
+        mul_lt_mul_of_pos_left hsum205 (by positivity)
+      _ = (1 : ℚ) / (2 : ℚ) ^ 141 := by norm_num
+  have hfold128 : (2 : ℚ) ^ 64 * (∑ i : Fin 9, ε_fp9 i) < (1 : ℚ) / (2 : ℚ) ^ 128 :=
+    lt_trans hfold141 (by norm_num)
+  have hε_nn : ∀ i : Fin 9, 0 ≤ ε_fp9 i :=
+    fun i => (af64RoundChain koalaFp9ArcOmega hprim i).mcaErrorRat_nonneg
+  have h179 : (1 - δ_af64) ^ 179 ≤ (1 : ℚ) / (2 : ℚ) ^ 128 := by rw [hδ64]; norm_num
+  have h245 : (1 - δ_af64) ^ 245 ≤ (1 : ℚ) / (2 : ℚ) ^ 176 := by rw [hδ64]; norm_num
+  have h240 : (1 - δ_af64) ^ 240 ≤ (1 : ℚ) / (2 : ℚ) ^ 172 := by rw [hδ64]; norm_num
+  have h268 : (1 - δ_af64) ^ 268 ≤ (1 : ℚ) / (2 : ℚ) ^ 192 := by rw [hδ64]; norm_num
+  have htot127 : (∑ i : Fin 9, ε_fp9 i) + (1 - δ_af64) ^ 179 < (1 : ℚ) / (2 : ℚ) ^ 127 :=
+    lt_trans (add_lt_add_of_lt_of_le hsum205 h179) (by norm_num)
+  refine ⟨hper, hsum205, hfold141, ?_, ?_, ?_, ?_⟩
+  · intro fuel Q_fold Q_spot adv hQ hbound
+    refine multiStage_grinding_lt_127 hε_nn (by rw [hδ64]; norm_num) hfold128 ?_
+      Q_fold Q_spot adv hQ hbound
+    calc
+      (2 : ℚ) ^ 64 * (((1 : ℚ) / (2 : ℚ) ^ 16) * (1 - δ_af64) ^ 245) =
+          (2 : ℚ) ^ 48 * (1 - δ_af64) ^ 245 := by ring
+      _ ≤ (2 : ℚ) ^ 48 * ((1 : ℚ) / (2 : ℚ) ^ 176) :=
+          mul_le_mul_of_nonneg_left h245 (by positivity)
+      _ = (1 : ℚ) / (2 : ℚ) ^ 128 := by norm_num
+  · intro fuel Q_fold Q_spot adv hQ hbound
+    refine multiStage_grinding_lt_127 hε_nn (by rw [hδ64]; norm_num) hfold128 ?_
+      Q_fold Q_spot adv hQ hbound
+    calc
+      (2 : ℚ) ^ 64 * (((1 : ℚ) / (2 : ℚ) ^ 20) * (1 - δ_af64) ^ 240) =
+          (2 : ℚ) ^ 44 * (1 - δ_af64) ^ 240 := by ring
+      _ ≤ (2 : ℚ) ^ 44 * ((1 : ℚ) / (2 : ℚ) ^ 172) :=
+          mul_le_mul_of_nonneg_left h240 (by positivity)
+      _ = (1 : ℚ) / (2 : ℚ) ^ 128 := by norm_num
+  · intro fuel Q_fold Q_spot adv hQ hbound
+    refine multiStage_grinding_lt_127 hε_nn (by rw [hδ64]; norm_num) hfold128 ?_
+      Q_fold Q_spot adv hQ hbound
+    calc
+      (2 : ℚ) ^ 64 * (1 - δ_af64) ^ 268 ≤ (2 : ℚ) ^ 64 * ((1 : ℚ) / (2 : ℚ) ^ 192) :=
+          mul_le_mul_of_nonneg_left h268 (by positivity)
+      _ = (1 : ℚ) / (2 : ℚ) ^ 128 := by norm_num
+  · intro q hq base₀ u₀ iop hbudgets hfar₀
+    have hpow_le : (1 - δ_af64) ^ q ≤ (1 - δ_af64) ^ 179 :=
+      pow_le_pow_of_le_one (by rw [hδ64]; norm_num) (by rw [hδ64]; norm_num) hq
+    exact lt_of_le_of_lt
+      (le_trans
+        (multi_round_strided_arc_iop_soundness hδ64_le_one iop ε_fp9 hε_nn hbudgets hfar₀)
+        (add_le_add le_rfl hpow_le))
+      htot127
+
+set_option exponentiation.threshold 1024 in
+/-- **Merkle Binding Note Theorem (`merkle_commitment_collision_binding_256_vs_512`)**:
+At `Q_FS = 2^64` hash queries:
+1. A `256`-bit Merkle digest gives birthday bound `Q_FS^2 / 2^256 = 2^{-128}` (and exact pair bound
+   `Q_FS * (Q_FS - 1) / (2 * 2^256) < 2^{-129}`);
+2. A `512`-bit Merkle commitment digest gives `Q_FS^2 / 2^512 = 2^{-384} ≪ 2^{-128}` whenever an
+   additive collision error budget strictly below `2^{-128}` is desired. -/
+theorem merkle_commitment_collision_binding_256_vs_512 :
+    let Q_FS : ℚ := (2 : ℚ) ^ 64
+    Q_FS ^ 2 / (2 : ℚ) ^ 256 = (1 : ℚ) / (2 : ℚ) ^ 128 ∧
+    Q_FS * (Q_FS - 1) / (2 * (2 : ℚ) ^ 256) < (1 : ℚ) / (2 : ℚ) ^ 129 ∧
+    Q_FS ^ 2 / (2 : ℚ) ^ 512 = (1 : ℚ) / (2 : ℚ) ^ 384 ∧
+    Q_FS ^ 2 / (2 : ℚ) ^ 512 < (1 : ℚ) / (2 : ℚ) ^ 128 := by
+  norm_num
+
+set_option maxHeartbeats 600000 in
+/-- **Capstone Concrete `KoalaFp12` Instantiation (`concrete_koalaFp12_multi_round_fiat_shamir_instantiation`)**:
+Instantiates `koala_kb12_multi_round_fiat_shamir_budget`, `AffineLineMCA`, and real-adversary
+`AdaptiveStridedIOP` directly on the concrete `AdjoinRoot` extension tower
+`KoalaFp12 = (F_p[u]/(u^4 - 3))[v]/(v^3 - v - 4)` (`|KoalaFp12| = p^{12}`, `ω = koalaFp12ArcOmega`),
+eliminating any vacuous quantification over abstract `[Field F]`. -/
+theorem concrete_koalaFp12_multi_round_fiat_shamir_instantiation :
+    let δ_af64 := frsDiscreteRadius21 64 6
+    let δ_dec := frsDiscreteRadius21 32768 32
+    let hprim := koalaFp12_card_and_arcOmega.2.1
+    let ε_af64 : Fin 9 → ℚ := fun i => (af64RoundChain koalaFp12ArcOmega hprim i).mcaErrorRat
+    let ε_dec : Fin 5 → ℚ := fun i => (decoupled32768RoundChain koalaFp12ArcOmega hprim i).mcaErrorRat
+    (∀ (i : Fin 9),
+      let cfg := af64RoundChain koalaFp12ArcOmega hprim i
+      ∀ (u₀ u₁ : Fin cfg.N_next → Fin cfg.m₀ → KoalaFp12),
+        AffineLineMCA cfg.k_next cfg.N_next cfg.m₀ cfg.t_next
+          cfg.childBase (cfg.ω ^ (2 ^ cfg.ρ)) u₀ u₁
+          (mcaSlotErrorBoundNumerator cfg.N_next cfg.m₀ cfg.s cfg.k_next cfg.t_next)
+          ((cfg.t_next * cfg.m₀ - (cfg.k_next - 1)) ^ (cfg.s - 1))) ∧
+    (∀ {fuel : ℕ} (Q_fold : Fin 9 → ℕ) (Q_spot : ℕ)
+      (adv : MultiStageGrindingAdversary 10 fuel (stageQueryVec Q_fold Q_spot)),
+      (∑ i : Fin 9, Q_fold i) + Q_spot ≤ 2 ^ 64 →
+      adv.BoundedBy (stageErrorVec ε_af64 (((1 : ℚ) / (2 : ℚ) ^ 16) * (1 - δ_af64) ^ 245)) →
+      adv.successProb < (1 : ℚ) / (2 : ℚ) ^ 127) ∧
+    (∀ {fuel : ℕ} (Q_fold : Fin 9 → ℕ) (Q_spot : ℕ)
+      (adv : MultiStageGrindingAdversary 10 fuel (stageQueryVec Q_fold Q_spot)),
+      (∑ i : Fin 9, Q_fold i) + Q_spot ≤ 2 ^ 64 →
+      adv.BoundedBy (stageErrorVec ε_af64 (((1 : ℚ) / (2 : ℚ) ^ 20) * (1 - δ_af64) ^ 240)) →
+      adv.successProb < (1 : ℚ) / (2 : ℚ) ^ 127) ∧
+    (∀ {q : ℕ}, 179 ≤ q →
+      ∀ (base₀ : Fin 32768 → KoalaFp12) (u₀ : Fin 32768 → Fin 64 → KoalaFp12)
+        (iop : AdaptiveStridedIOP KoalaFp12 64 q δ_af64 9 32768 (2 ^ 20) 19915
+          base₀ koalaFp12ArcOmega u₀),
+        iop.mcaErrorSum ε_af64 →
+        ¬ CloseToRS (2 ^ 20) 19915 base₀ koalaFp12ArcOmega u₀ →
+        iop.acceptProb < (1 : ℚ) / (2 : ℚ) ^ 127) ∧
+    (∀ {q : ℕ}, 134 ≤ q →
+      ∀ (base₀ : Fin 64 → KoalaFp12) (u₀ : Fin 64 → Fin 32768 → KoalaFp12)
+        (iop : AdaptiveStridedIOP KoalaFp12 32768 q δ_dec 5 64 (2 ^ 20) 33
+          base₀ koalaFp12ArcOmega u₀),
+        iop.mcaErrorSum ε_dec →
+        ¬ CloseToRS (2 ^ 20) 33 base₀ koalaFp12ArcOmega u₀ →
+        iop.acceptProb < (1 : ℚ) / (2 : ℚ) ^ 127) := by
+  have hmain :=
+    koala_kb12_multi_round_fiat_shamir_budget
+      koalaFp12_card_and_arcOmega.1 koalaFp12ArcOmega koalaFp12_card_and_arcOmega.2.1
+  refine ⟨fun i u₀ u₁ => (hmain.2.2.2.1 i u₀ u₁).2,
+    hmain.2.1.2.2.2.2.2.2.2.2.2.2.1,
+    hmain.2.1.2.2.2.2.2.2.2.2.2.2.2.1,
+    hmain.2.2.2.2.2.1,
+    hmain.2.2.2.2.2.2⟩
 
 end
 

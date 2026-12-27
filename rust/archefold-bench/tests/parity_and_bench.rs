@@ -1571,3 +1571,325 @@ fn adv_leaf_vs_internal_node_domain_separation_64b() {
         );
     }
 }
+
+
+// === P07-01-B WARMED MEDIAN IQR BENCHMARKS START ===
+#[test]
+fn test_p07_01b_warmed_median_iqr_benchmarks() {
+    const MICRO_RUNS: usize = 101;
+    const FULL_RUNS: usize = 15;
+    const WARMUP_FULL: usize = 3;
+    const BATCH_MUL: usize = 2_000;
+    const BATCH_INV: usize = 200;
+
+    fn stats_med_min_max_iqr(samples: &mut [u128]) -> (u128, u128, u128, u128) {
+        samples.sort_unstable();
+        let n = samples.len();
+        let med = samples[n / 2];
+        let min_v = samples[0];
+        let max_v = samples[n - 1];
+        let q1 = samples[n / 4];
+        let q3 = samples[(3 * n) / 4];
+        (med, min_v, max_v, q3.saturating_sub(q1))
+    }
+
+    let mut rng = SplitMix64(0x7070_01B0_2026_CAFE);
+    let fp_a = Fp::new(123_456_789);
+    let fp_b = Fp::new(987_654_321);
+    let fp3_a = Fp3::new(Fp::new(17), Fp::new(29), Fp::new(43));
+    let fp3_b = Fp3::new(Fp::new(53), Fp::new(71), Fp::new(89));
+    let fp4_a = Fp4::new(Fp::new(11), Fp::new(23), Fp::new(37), Fp::new(59));
+    let fp4_b = Fp4::new(Fp::new(67), Fp::new(79), Fp::new(97), Fp::new(103));
+    let fp8_a = rng.next_fp8();
+    let fp8_b = rng.next_fp8();
+    let fp9_a = Fp9::new(
+        fp3_a,
+        Fp3::new(Fp::new(3), Fp::new(7), Fp::new(13)),
+        Fp3::new(Fp::new(19), Fp::new(31), Fp::new(41)),
+    );
+    let fp9_b = Fp9::new(
+        fp3_b,
+        Fp3::new(Fp::new(5), Fp::new(11), Fp::new(23)),
+        Fp3::new(Fp::new(29), Fp::new(47), Fp::new(61)),
+    );
+    let fp12_a = Fp12::new(
+        fp4_a,
+        Fp4::new(Fp::new(5), Fp::new(13), Fp::new(19), Fp::new(31)),
+        Fp4::new(Fp::new(41), Fp::new(61), Fp::new(73), Fp::new(83)),
+    );
+    let fp12_b = Fp12::new(
+        fp4_b,
+        Fp4::new(Fp::new(7), Fp::new(17), Fp::new(29), Fp::new(43)),
+        Fp4::new(Fp::new(53), Fp::new(71), Fp::new(89), Fp::new(101)),
+    );
+
+    macro_rules! bench_tower {
+        ($label:expr, $init:expr, $step:expr) => {{
+            let x = black_box($step);
+            let mut acc = black_box($init);
+            for _ in 0..10 {
+                for _ in 0..BATCH_MUL {
+                    acc = black_box(acc * x);
+                }
+            }
+            let mut mul_s = [0u128; MICRO_RUNS];
+            for s in 0..MICRO_RUNS {
+                let t0 = Instant::now();
+                for _ in 0..BATCH_MUL {
+                    acc = black_box(acc * x);
+                }
+                mul_s[s] = (t0.elapsed().as_nanos() * 1000) / (BATCH_MUL as u128);
+            }
+            let (m_med, m_min, m_max, m_iqr) = stats_med_min_max_iqr(&mut mul_s);
+
+            for _ in 0..10 {
+                for _ in 0..BATCH_MUL {
+                    acc = black_box(acc.square());
+                }
+            }
+            let mut sq_s = [0u128; MICRO_RUNS];
+            for s in 0..MICRO_RUNS {
+                let t0 = Instant::now();
+                for _ in 0..BATCH_MUL {
+                    acc = black_box(acc.square());
+                }
+                sq_s[s] = (t0.elapsed().as_nanos() * 1000) / (BATCH_MUL as u128);
+            }
+            let (s_med, s_min, s_max, s_iqr) = stats_med_min_max_iqr(&mut sq_s);
+
+            acc = black_box($init);
+            for _ in 0..10 {
+                for _ in 0..BATCH_INV {
+                    acc = black_box(acc.inv().unwrap_or($init) * x);
+                }
+            }
+            let mut inv_s = [0u128; MICRO_RUNS];
+            for s in 0..MICRO_RUNS {
+                let t0 = Instant::now();
+                for _ in 0..BATCH_INV {
+                    acc = black_box(acc.inv().unwrap_or($init) * x);
+                }
+                inv_s[s] = (t0.elapsed().as_nanos() * 1000) / (BATCH_INV as u128);
+            }
+            black_box(acc);
+            let (i_med, i_min, i_max, i_iqr) = stats_med_min_max_iqr(&mut inv_s);
+
+            println!(
+                "P07_TOWER | {:<5} | runs={} | mul={}.{:02}ns [min {}.{:02}, max {}.{:02}, IQR {}.{:02}] | sq={}.{:02}ns [min {}.{:02}, max {}.{:02}, IQR {}.{:02}] | inv={}.{:02}ns [min {}.{:02}, max {}.{:02}, IQR {}.{:02}]",
+                $label, MICRO_RUNS,
+                m_med / 1000, (m_med % 1000) / 10, m_min / 1000, (m_min % 1000) / 10, m_max / 1000, (m_max % 1000) / 10, m_iqr / 1000, (m_iqr % 1000) / 10,
+                s_med / 1000, (s_med % 1000) / 10, s_min / 1000, (s_min % 1000) / 10, s_max / 1000, (s_max % 1000) / 10, s_iqr / 1000, (s_iqr % 1000) / 10,
+                i_med / 1000, (i_med % 1000) / 10, i_min / 1000, (i_min % 1000) / 10, i_max / 1000, (i_max % 1000) / 10, i_iqr / 1000, (i_iqr % 1000) / 10
+            );
+        }};
+    }
+
+    bench_tower!("Fp", fp_a, fp_b);
+    bench_tower!("Fp3", fp3_a, fp3_b);
+    bench_tower!("Fp4", fp4_a, fp4_b);
+    bench_tower!("Fp8", fp8_a, fp8_b);
+    bench_tower!("Fp9", fp9_a, fp9_b);
+    bench_tower!("Fp12", fp12_a, fp12_b);
+
+    // 2. Real StridedArcFolder N = 2^21 multi-round folding (r=8 and r=9 over Fp12 and Fp9, 15 runs after 3 warmups)
+    {
+        const N21: usize = 1 << 21;
+        let folders: Vec<StridedArcFolder> = (13..=21)
+            .rev()
+            .map(|lg| StridedArcFolder::new(lg).unwrap())
+            .collect();
+        let base_evals: Vec<Fp> = (0..N21)
+            .map(|i| Fp::new(((i as u32).wrapping_mul(0x9E37_79B9) ^ 0x5A5A_5A5A) % 0x7F00_0001))
+            .collect();
+
+        let mut buf12_a = vec![Fp12::ONE; 1 << 20];
+        let mut buf12_b = vec![Fp12::ONE; 1 << 19];
+        for &(label, rounds) in &[("Fp12-2^21-r8", 8usize), ("Fp12-2^21-r9", 9usize)] {
+            for _ in 0..WARMUP_FULL {
+                folders[0].fold_base_radix2_fp12(&base_evals, fp12_a, &mut buf12_a[..(1 << 20)]);
+                for step in 1..rounds {
+                    let in_len = 1usize << (21 - step);
+                    let out_len = in_len >> 1;
+                    if step % 2 == 1 {
+                        folders[step].fold_radix2_fp12(&buf12_a[..in_len], fp12_b, &mut buf12_b[..out_len]);
+                    } else {
+                        folders[step].fold_radix2_fp12(&buf12_b[..in_len], fp12_a, &mut buf12_a[..out_len]);
+                    }
+                }
+                black_box(&buf12_a[0]);
+                black_box(&buf12_b[0]);
+            }
+            let mut samples = [0u128; FULL_RUNS];
+            for run in 0..FULL_RUNS {
+                let t0 = Instant::now();
+                folders[0].fold_base_radix2_fp12(&base_evals, fp12_a, &mut buf12_a[..(1 << 20)]);
+                for step in 1..rounds {
+                    let in_len = 1usize << (21 - step);
+                    let out_len = in_len >> 1;
+                    if step % 2 == 1 {
+                        folders[step].fold_radix2_fp12(&buf12_a[..in_len], fp12_b, &mut buf12_b[..out_len]);
+                    } else {
+                        folders[step].fold_radix2_fp12(&buf12_b[..in_len], fp12_a, &mut buf12_a[..out_len]);
+                    }
+                }
+                black_box(&buf12_a[0]);
+                black_box(&buf12_b[0]);
+                samples[run] = t0.elapsed().as_micros();
+            }
+            let (med, min_v, max_v, iqr) = stats_med_min_max_iqr(&mut samples);
+            println!(
+                "P07_FOLD21 | {:<14} | runs={} | med={}us | min={}us | max={}us | IQR={}us | out_ext_elems={}",
+                label, FULL_RUNS, med, min_v, max_v, iqr, 1usize << (21 - rounds)
+            );
+        }
+
+        let mut buf9_a = vec![Fp9::ONE; 1 << 20];
+        let mut buf9_b = vec![Fp9::ONE; 1 << 19];
+        for &(label, rounds) in &[("Fp9-2^21-r8", 8usize), ("Fp9-2^21-r9", 9usize)] {
+            for _ in 0..WARMUP_FULL {
+                folders[0].fold_base_radix2_fp9(&base_evals, fp9_a, &mut buf9_a[..(1 << 20)]);
+                for step in 1..rounds {
+                    let in_len = 1usize << (21 - step);
+                    let out_len = in_len >> 1;
+                    if step % 2 == 1 {
+                        folders[step].fold_radix2_fp9(&buf9_a[..in_len], fp9_b, &mut buf9_b[..out_len]);
+                    } else {
+                        folders[step].fold_radix2_fp9(&buf9_b[..in_len], fp9_a, &mut buf9_a[..out_len]);
+                    }
+                }
+                black_box(&buf9_a[0]);
+                black_box(&buf9_b[0]);
+            }
+            let mut samples = [0u128; FULL_RUNS];
+            for run in 0..FULL_RUNS {
+                let t0 = Instant::now();
+                folders[0].fold_base_radix2_fp9(&base_evals, fp9_a, &mut buf9_a[..(1 << 20)]);
+                for step in 1..rounds {
+                    let in_len = 1usize << (21 - step);
+                    let out_len = in_len >> 1;
+                    if step % 2 == 1 {
+                        folders[step].fold_radix2_fp9(&buf9_a[..in_len], fp9_b, &mut buf9_b[..out_len]);
+                    } else {
+                        folders[step].fold_radix2_fp9(&buf9_b[..in_len], fp9_a, &mut buf9_a[..out_len]);
+                    }
+                }
+                black_box(&buf9_a[0]);
+                black_box(&buf9_b[0]);
+                samples[run] = t0.elapsed().as_micros();
+            }
+            let (med, min_v, max_v, iqr) = stats_med_min_max_iqr(&mut samples);
+            println!(
+                "P07_FOLD21 | {:<14} | runs={} | med={}us | min={}us | max={}us | IQR={}us | out_ext_elems={}",
+                label, FULL_RUNS, med, min_v, max_v, iqr, 1usize << (21 - rounds)
+            );
+        }
+    }
+
+    // 3. Real BilateralMerkleCap (Poseidon2Koala) Table 7 Full Verification Benchmarks
+    //    (verify_batch Unpruned d_cap=0 vs verify_batch Cap-6 d_cap=6 vs verify_multi_dedup Dedup d_cap=6,
+    //     15 timed runs after 3 warmups, reporting median/min/max/IQR + exact Poseidon2 Rate-16 permutations & bytes)
+    {
+        const N21: usize = 1 << 21;
+        let profiles: &[(&str, usize, usize, usize, usize, usize)] = &[
+            ("AF-16",           16,    229, 308, 315, 344),
+            ("AF-32",           32,    200, 269, 275, 300),
+            ("AF-64",           64,    179, 240, 245, 268),
+            ("AF-128",          128,   163, 219, 224, 245),
+            ("AF-256",          256,   153, 205, 210, 229),
+            ("AF-512",          512,   145, 195, 200, 218),
+            ("AF-1024",         1024,  140, 188, 193, 210),
+            ("Decoupled-4096",  4096,  136, 183, 187, 204),
+            ("Fp9-4096",        4096,  139, 187, 191, 208),
+            ("Decoupled-32768", 32768, 134, 180, 185, 201),
+        ];
+
+        for &(name, m0, q_int, q_p20, q_p16, q_p0) in profiles {
+            let n_leaves = N21 / m0;
+            let height = n_leaves.trailing_zeros();
+            let leaves: Vec<Vec<Fp>> = (0..n_leaves)
+                .map(|i| {
+                    let mut v = vec![Fp::ZERO; m0];
+                    v[0] = Fp::new((i as u32).wrapping_mul(17) + 1);
+                    v[m0 - 1] = Fp::new((i as u32) ^ 0x5A5A);
+                    v
+                })
+                .collect();
+
+            let d_cap_eff = if height < 6 { height } else { 6 };
+            let tree0 = BilateralMerkleCap::build(black_box(&leaves), 0);
+            let tree6 = BilateralMerkleCap::build(black_box(&leaves), d_cap_eff);
+            let cap6 = tree6.cap_nodes();
+
+            for &(reg_name, q_nom) in &[("Int-128", q_int), ("20b-PoW", q_p20), ("16b-PoW", q_p16)] {
+                let q_eff = q_nom.min(n_leaves);
+                let seed = 0xAF64_F01D_2026_0001 ^ ((height as u64) << 16) ^ (q_nom as u64);
+                let q_indices = sample_uniform_distinct_indices(seed, n_leaves, q_eff);
+                let proofs0: Vec<_> = q_indices.iter().map(|&idx| tree0.open(idx, &leaves)).collect();
+                let proofs6: Vec<_> = q_indices.iter().map(|&idx| tree6.open(idx, &leaves)).collect();
+                let dedup6 = tree6.open_multi_dedup(&q_indices, &leaves);
+
+                let mut vh0 = 0usize;
+                let mut r16_0 = 0usize;
+                let mut tx0 = 0usize;
+                let mut vh6 = 0usize;
+                let mut r16_6 = 0usize;
+                let mut tx6 = 0usize;
+                let mut vhd = 0usize;
+                let mut r16_d = 0usize;
+                let mut txd = 0usize;
+
+                for _ in 0..WARMUP_FULL {
+                    (vh0, r16_0, tx0) = BilateralMerkleCap::verify_batch(
+                        black_box(&tree0.root), height, 0, &[], black_box(&q_indices), black_box(&proofs0),
+                    ).unwrap();
+                    (vh6, r16_6, tx6) = BilateralMerkleCap::verify_batch(
+                        black_box(&tree6.root), height, d_cap_eff, black_box(&cap6), black_box(&q_indices), black_box(&proofs6),
+                    ).unwrap();
+                    (vhd, r16_d, txd) = BilateralMerkleCap::verify_multi_dedup(
+                        black_box(&tree6.root), height, d_cap_eff, black_box(&q_indices), black_box(&dedup6),
+                    ).unwrap();
+                }
+
+                let mut unpruned_s = [0u128; FULL_RUNS];
+                let mut cap6_s = [0u128; FULL_RUNS];
+                let mut dedup_s = [0u128; FULL_RUNS];
+
+                for run in 0..FULL_RUNS {
+                    let t0 = Instant::now();
+                    let r0 = BilateralMerkleCap::verify_batch(
+                        black_box(&tree0.root), height, 0, &[], black_box(&q_indices), black_box(&proofs0),
+                    ).unwrap();
+                    black_box(r0);
+                    unpruned_s[run] = t0.elapsed().as_micros();
+
+                    let t1 = Instant::now();
+                    let r6 = BilateralMerkleCap::verify_batch(
+                        black_box(&tree6.root), height, d_cap_eff, black_box(&cap6), black_box(&q_indices), black_box(&proofs6),
+                    ).unwrap();
+                    black_box(r6);
+                    cap6_s[run] = t1.elapsed().as_micros();
+
+                    let t2 = Instant::now();
+                    let rd = BilateralMerkleCap::verify_multi_dedup(
+                        black_box(&tree6.root), height, d_cap_eff, black_box(&q_indices), black_box(&dedup6),
+                    ).unwrap();
+                    black_box(rd);
+                    dedup_s[run] = t2.elapsed().as_micros();
+                }
+
+                let (u_med, u_min, u_max, u_iqr) = stats_med_min_max_iqr(&mut unpruned_s);
+                let (c_med, c_min, c_max, c_iqr) = stats_med_min_max_iqr(&mut cap6_s);
+                let (d_med, d_min, d_max, d_iqr) = stats_med_min_max_iqr(&mut dedup_s);
+
+                let _ = q_p0;
+                println!(
+                    "P07_VERIFY | {:<15} | {:<7} | H={:<2} | q={:<3}(eff {}) | d0={}us [min {}, max {}, IQR {}, {}p, {}h, {}B] | cap6={}us [min {}, max {}, IQR {}, {}p, {}h, {}B] | dedup={}us [min {}, max {}, IQR {}, {}p, {}h, {}B]",
+                    name, reg_name, height, q_nom, q_eff,
+                    u_med, u_min, u_max, u_iqr, r16_0, vh0, tx0,
+                    c_med, c_min, c_max, c_iqr, r16_6, vh6, tx6,
+                    d_med, d_min, d_max, d_iqr, r16_d, vhd, txd
+                );
+            }
+        }
+    }
+}

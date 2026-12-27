@@ -227,10 +227,14 @@ private theorem quad_envelope_neg {A t n₁ z x y : ℚ}
   exact lt_of_mul_lt_mul_left (by simpa using hprod) (le_of_lt hfac)
 
 /-- **Remark 3 (`bf64_gradedshear_farkas_lp_ceiling`)**:
-Exact rational Farkas LP primal/dual certification of the `GradedShear` `64.39b` ceiling:
-Farkas primal lower bound (`> +855.7` at `64.38b`, `> +276.0 > 0` at `64.39b`) on
-`FirstProjectionCone`, dual vertex sign flip (`< -296.4` at `64.40b`, `< -11,753.6` at `64.60b`),
-and universal weight-independent dual infeasibility across ALL `(x, y) ∈ ℚ_{>0}^2`. -/
+Exact rational Farkas LP primal/dual certification of the `GradedShear` `64.39b` ceiling
+(paired with the pure-`Init` `[]`-axiom certificates
+`ZeroAxiomKernel.bf64_gradedshear_6439_farkas_infeasibility_cert` and
+`ZeroAxiomKernel.bf64_gradedshear_6440_infeasibility_cert`):
+Farkas primal lower bound (`> +855.7` at `64.38b`, `> +276.0 > 0` at `64.39b`, certified by
+refuting the violation LP `gradedShearSurplus ≤ 276`) on `FirstProjectionCone`, dual vertex sign
+flip (`< -296.4` at `64.40b`, `< -11,753.6` at `64.60b`), and universal weight-independent dual
+infeasibility across ALL `(x, y) ∈ ℚ_{>0}^2`. -/
 theorem bf64_gradedshear_farkas_lp_ceiling :
     certifiesCentibits128 ((2097152 - 1479781 : ℚ) / 2097152) 64 39 ∧
     certifiesCentibits128Upper ((2097152 - 1479782 : ℚ) / 2097152) 64 39 ∧

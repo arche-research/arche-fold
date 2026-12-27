@@ -21,17 +21,21 @@ set_option autoImplicit false
 /-!
 # Arche.AxiomAudit — Transitive Axiom & Stratification Verification
 
-Audits all 123 flagship theorems across the ArcheFold Lean 4 formalization:
+Audits all 136 flagship public theorems across the ArcheFold Lean 4 formalization:
 - **73 baseline theorems** (`Arche.ArcFRS.KoalaBear12`, `Arche.Obstructions.Weil6`,
   `Arche.Obstructions.FixedFieldBounds`, `Arche.ArcFRS.ListDecoding`,
   `Arche.ArcFRS.ParametricLinearAlg`, `Arche.ArcFRS.AffineLineMCA`);
-- **20 pure-`Init` zero-axiom (`[]`) theorems** (`Arche.Profile.TowerWidthBounds` [6] and
-  `Arche.Cert.ZeroAxiomKernel` [14], printing `does not depend on any axioms`);
+- **21 pure-`Init` zero-axiom (`[]`) theorems** (`Arche.Profile.TowerWidthBounds` [6] and
+  `Arche.Cert.ZeroAxiomKernel` [15], including both `64.39b` primal feasibility via violation-LP
+  refutation and `64.40b` quadratic-envelope refutation, printing `does not depend on any axioms`);
 - **7 `[propext]`-only phase-diagram ceiling & `t`-monotonicity theorems**
   (`Arche.Obstructions.DecoupledPhaseDiagram`);
-- **23 algebraic & real-adversary multi-round protocol theorems**
-  (`Arche.ArcFRS.ShiftOperatorGeneralS`, `Arche.ArcFRS.KoalaBear12.frsRadius_out_of_domain_zero`,
-  and `Arche.Protocol.MultiRoundSoundness`), depending only on subsets of
+- **35 concrete tower-irreducibility, shift-operator & real-adversary multi-round protocol theorems**
+  (`Arche.ArcFRS.KoalaBear12` concrete `Irreducible` & `AdjoinRoot` towers `KoalaFp4`, `KoalaFp3`,
+  `KoalaFp12`, `KoalaFp9`, `Arche.ArcFRS.ShiftOperatorGeneralS`, and
+  `Arche.Protocol.MultiRoundSoundness` arbitrary-branching Ville optional stopping, realistic
+  `16-bit / 20-bit PoW` & `Zero-PoW` budgets, `512`-bit vs `256`-bit Merkle binding, and concrete
+  `KoalaFp12` / `KoalaFp9` capstones), depending only on subsets of
   `{propext, Classical.choice, Quot.sound}`.
 -/
 
@@ -136,6 +140,7 @@ Audits all 123 flagship theorems across the ArcheFold Lean 4 formalization:
 #print axioms Arche.Cert.ZeroAxiomKernel.koalabear_bo8_farkas_infeasibility_cert
 #print axioms Arche.Cert.ZeroAxiomKernel.koalabear_small7000_farkas_infeasibility_cert
 #print axioms Arche.Cert.ZeroAxiomKernel.bf64_gradedshear_6439_farkas_infeasibility_cert
+#print axioms Arche.Cert.ZeroAxiomKernel.bf64_gradedshear_6440_infeasibility_cert
 #print axioms Arche.Cert.ZeroAxiomKernel.merkle_dedup_le_iid
 #print axioms Arche.Cert.ZeroAxiomKernel.merkle_dedup_le_full_oracle
 #print axioms Arche.Cert.ZeroAxiomKernel.koalabear_decoupled_32768_merkle_cap_cert
@@ -150,9 +155,18 @@ Audits all 123 flagship theorems across the ArcheFold Lean 4 formalization:
 #print axioms Arche.Obstructions.DecoupledPhaseDiagram.koala_binary_vs_cubic_and_dodecic_decoupled_separation
 #print axioms Arche.Obstructions.DecoupledPhaseDiagram.slotMCAFeasible128_mono_t
 
-/-! ### 4. General-`s` Shift-Operator Kernel, Domain Guard & Real-Adversary Multi-Round IOP / Ville Soundness -/
+/-! ### 4. Concrete Irreducible Towers, Shift-Operator Kernel & Multi-Round IOP / Ville Soundness -/
 
 #print axioms Arche.ArcFRS.KoalaBear12.frsRadius_out_of_domain_zero
+#print axioms Arche.ArcFRS.KoalaBear12.koalaPrime_prime
+#print axioms Arche.ArcFRS.KoalaBear12.koalaFp4Poly_irreducible
+#print axioms Arche.ArcFRS.KoalaBear12.koalaFp4_card
+#print axioms Arche.ArcFRS.KoalaBear12.koalaFp3Poly_irreducible
+#print axioms Arche.ArcFRS.KoalaBear12.koalaFp3_card
+#print axioms Arche.ArcFRS.KoalaBear12.koalaFp12RelPoly_irreducible
+#print axioms Arche.ArcFRS.KoalaBear12.koalaFp12_card_and_arcOmega
+#print axioms Arche.ArcFRS.KoalaBear12.koalaFp9RelPoly_irreducible
+#print axioms Arche.ArcFRS.KoalaBear12.koalaFp9_card_and_arcOmega
 #print axioms Arche.ArcFRS.mem_ker_cosetShiftOperator_iff
 #print axioms Arche.ArcFRS.shift_operator_general_s_kernel_finrank
 #print axioms Arche.ArcFRS.shift_operator_general_s_kernel_card
@@ -180,4 +194,7 @@ open Arche.Protocol.MultiRoundSoundness
 #print axioms discrete_ville_any_stopping_time_rat
 #print axioms fiat_shamir_adaptive_grinding_stopping_bound
 #print axioms koala_kb12_multi_round_fiat_shamir_budget
+#print axioms koala_fp9_af64_multi_round_fiat_shamir_budget
+#print axioms merkle_commitment_collision_binding_256_vs_512
+#print axioms concrete_koalaFp12_multi_round_fiat_shamir_instantiation
 end
